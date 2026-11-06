@@ -64,6 +64,12 @@ class Store:
                 status TEXT NOT NULL CHECK (status IN ('running', 'completed', 'interrupted', 'failed')),
                 initial_pending INTEGER NOT NULL CHECK (initial_pending >= 0)
             )""")
+            conn.execute("""CREATE TABLE IF NOT EXISTS observations (
+                attempt_id INTEGER NOT NULL REFERENCES attempts(id),
+                phase TEXT NOT NULL CHECK (phase IN ('before', 'after')),
+                payload_json TEXT NOT NULL,
+                PRIMARY KEY (attempt_id, phase)
+            )""")
 
     @contextmanager
     def _connection(self, write=False):
@@ -94,11 +100,23 @@ class Store:
         ).fetchall()
         attempts = conn.execute("""SELECT id, start_utc AS started_at, elapsed_s, status, initial_pending
             FROM attempts WHERE run_id = ? ORDER BY id""", (row["id"],)).fetchall()
+        observations = conn.execute("""SELECT o.attempt_id, o.phase, o.payload_json FROM observations o
+            JOIN attempts a ON a.id=o.attempt_id WHERE a.run_id=? ORDER BY o.attempt_id,o.phase""",
+            (row['id'],)).fetchall()
         return {"id": row["id"], "config": strict_json_loads(row["config_json"]),
                 "dataset_sha256": row["dataset_sha256"], "status": row["status"],
                 "created_at": row["created_at"],
                 "samples": [strict_json_loads(sample[0]) for sample in samples],
-                "attempts": [dict(attempt) for attempt in attempts]}
+                "attempts": [dict(attempt) for attempt in attempts],
+                "observations": [{'attempt_id': o['attempt_id'], 'phase': o['phase'],
+                                  'snapshot': strict_json_loads(o['payload_json'])} for o in observations]}
+
+    def save_observation(self, attempt_id, phase, snapshot):
+        if phase not in {'before', 'after'} or not isinstance(snapshot, dict):
+            raise ValueError('Invalid observation')
+        with self._connection(write=True) as conn:
+            conn.execute('INSERT INTO observations VALUES (?, ?, ?)',
+                         (attempt_id, phase, canonical_json(snapshot)))
 
     def create_run(self, config_dict: dict, digest: str, sample_dicts: list[dict]) -> str:
         if not isinstance(config_dict, dict):

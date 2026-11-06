@@ -48,6 +48,12 @@ class RunConfig:
     concurrency: int = 1
     executor: str = "local"
     device: str = "auto"
+    batch_size: int = 1
+    shard_size: int = 1
+    cpus_per_task: float = 1
+    task_retries: int = 1
+    inference_retries: int = 0
+    collect_metrics: bool = False
 
     def __post_init__(self):
         if self.backend not in {"fixture", "transformers", "openai"}:
@@ -58,14 +64,25 @@ class RunConfig:
             raise ValueError("Invalid model")
         if self.revision is not None and (not isinstance(self.revision, str) or not self.revision or len(self.revision) > 128):
             raise ValueError("Invalid revision")
-        for name, maximum in (("max_new_tokens", 4096), ("concurrency", 32)):
+        for name, maximum in (("max_new_tokens", 4096), ("concurrency", 32), ("batch_size", 32), ("shard_size", 128)):
             value = getattr(self, name)
             if type(value) is not int or not 1 <= value <= maximum:
                 raise ValueError(f"Invalid {name}")
-        for name, low, high in (("temperature", 0, 2), ("timeout_s", 1, 3600)):
+        for name, low, high in (("temperature", 0, 2), ("timeout_s", 1, 3600), ("cpus_per_task", .1, 8)):
             value = getattr(self, name)
             if type(value) not in (int, float) or not low <= value <= high or not math.isfinite(value):
                 raise ValueError(f"Invalid {name}")
+        for name in ('task_retries', 'inference_retries'):
+            if type(getattr(self, name)) is not int or not 0 <= getattr(self, name) <= 3:
+                raise ValueError(f'Invalid {name}')
+        if type(self.collect_metrics) is not bool or (self.collect_metrics and self.backend != 'openai'):
+            raise ValueError('Metrics collection requires HTTP backend')
+        if self.batch_size != 1 and self.backend != 'transformers':
+            raise ValueError('Batch size only applies to Transformers')
+        if self.inference_retries and self.backend != 'openai':
+            raise ValueError('Inference retries only apply to HTTP backend')
+        if self.executor != 'ray' and (self.shard_size != 1 or self.cpus_per_task != 1 or self.task_retries != 1):
+            raise ValueError('Shard resource options require Ray')
         if self.device not in {"auto", "cpu", "cuda"}:
             raise ValueError("Invalid device")
         if not isinstance(self.base_url, str):
@@ -99,6 +116,7 @@ class Generation:
 
 
 class BackendError(RuntimeError):
-    def __init__(self, code: str):
+    def __init__(self, code: str, metadata=None):
         self.code = code
+        self.metadata = metadata or {}
         super().__init__(code)

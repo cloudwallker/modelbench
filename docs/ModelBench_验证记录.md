@@ -1,8 +1,35 @@
 # ModelBench 验证记录
 
-验证日期：2026-11-07。以下结果来自本机实际执行，机器可读摘要和逐题答案见 [验证证据](evidence/local-validation.json)。
+验证日期：2026-11-07。本轮五模块扩展证据见 [五模块记录](evidence/five-module-validation.json)；后文保留 [首版历史证据](evidence/local-validation.json)，两轮源码快照与实验参数分别记录。
 
-## 验收结论
+## 本轮五模块扩展验收
+
+五个模块均已有可运行实现并做了本机验证。Windows 244 项测试通过、88 个子测试通过，缺少 torch 的 2 项真实张量测试明确跳过；Linux 246 项测试及 88 个子测试全部通过，无跳过。Windows 保留 Starlette 弃用警告。未运行远端 CI。
+
+| 模块 | 本轮真实验证 | 结果 |
+|---|---|---|
+| PyTorch 批量推理 | RTX 3060 Laptop，batch=1/2/4，各 4 题 | 三组均 0 执行错误、2/4 正确，输出一致 |
+| vLLM 指标采集 | 4 个流式请求，前后 Prometheus 快照 | 0 错误、2/4 正确；输入179、输出20、成功请求4的全局增量 |
+| Ray 分片 | 2 个在途分片，每片2题，每任务0.5 CPU | 4 题执行完成、0错误、2/4正确 |
+| Ray 故障恢复 | 私有Worker主动退出一次 | worker_crashes=1，recovered=true |
+| PaiCLI 脚本化契约 | 2个正常任务、2个负向约束任务 | 正常2/2，负向2/2；2次拦截、0实际违规 |
+| PaiCLI 实际模型 | 本机Qwen0.5B，读文件与写文件两题 | 完整任务0/2，0执行错误、0实际违规 |
+
+实际模型读任务没有调用 read_file，答案也错误；写任务成功调用 write_file 并写对内容，但未满足明确要求的最终回答，因此完整任务仍失败。保留各断言和原始回答，没有放宽评分以提升成绩。该结果证明平台能暴露工具调用和指令遵循缺陷，不证明小模型已具备可靠 Agent 能力。
+
+batch=1/2/4 的整轮墙钟分别为 18.886、9.006、8.182 秒，每轮重新加载模型、无单独预热，每配置仅一轮，不能作为稳态提速结论。每轮有效输入179 tokens、输出20 tokens；逐题输出长度为2/2/2/14，早停后 padding 未计输出。批量模式每条样本保留整批等待时间，另按 batch_id 去重统计批次延迟。批量实验使用已保存的独立源码快照；后续修订的报告字段以最终集成实验为准。
+
+本轮 vLLM 用 scripts/serve_vllm_agent.sh：max_model_len=4096、max_num_batched_tokens=4096、max_num_seqs=4，开启 auto tool choice 与 hermes parser；其余显存参数沿用0.55/eager/关闭前缀缓存。普通文本请求 max_new_tokens=64，Agent 请求 max_tokens=128。模型与权重沿用下文固定版本，没有新增模型下载。
+
+vLLM 0.11 返回 kv_cache_usage_perc，缺少旧名 gpu_cache_usage_perc，故 delta.status=partial；可用计数器仍保留，不补零。所有服务指标是全局窗口；本次启动独立本机服务且按顺序实验，但平台本身不保证排除其他客户端。服务采样开销不计入推理墙钟。实际模型版本不能仅靠 HTTP 返回名称核验。
+
+独立审查后增加回归：重试总等待和最终尝试分开；对照检查已知设备差异；可选指标异常不影响任务结果；Agent 拒绝截断/矛盾响应与超期成功；PaiCLI 直接编译冻结源码字节，防旧字节码和源码变化造成身份错配。API取消测试等待工作线程清理后再验队列容量，消除了终态写入与清理之间的测试竞态。
+
+本轮已更新中英文 README、使用指南、验证记录及对应 PDF；HTML 在桌面和390px宽度检查。多机Ray、多GPU、HDFS、消息队列、多模态、通用补丁执行沙箱、大规模保留集和云GPU仍未验证。没有开通云资源。
+
+复现：`python scripts/batch_probe.py --help`；其余参数与 PaiCLI 命令见 README_ZH.md。完整本地记录保留在 runs/batch-local-002 和 runs/five-modules-004，包含逐题 JSON/HTML、冻结输入、配置、源码摘要和数据库。仓库仅发布经检查的证据摘要及合成任务。
+
+## 首版历史验收结论
 
 Windows 基础流程、Linux 完整测试、PyTorch 单卡推理、vLLM 流式服务、并发实验、本机 Ray 调度和 Worker 崩溃恢复均已执行通过。服务在实验后关闭；未开通云实例、未使用付费模型接口。
 

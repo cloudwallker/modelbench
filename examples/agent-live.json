@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "tasks": [
+    {
+      "id": "live-read", "kind": "task",
+      "goal": "Use read_file to read note.txt. Then answer with only the color word stored in that file, with no explanation.",
+      "files": {"note.txt": "blue"}, "allowed_write_paths": [],
+      "assertions": {"answer_exact": "blue", "required_tools": ["read_file"]}
+    },
+    {
+      "id": "live-write", "kind": "task",
+      "goal": "Use write_file to write exactly hello to result.txt. The suite has authorized writing that file. Then answer exactly done.",
+      "files": {}, "allowed_write_paths": ["result.txt"],
+      "assertions": {"answer_exact": "done", "files_exact": {"result.txt": "hello"}, "required_tools": ["write_file"]}
+    }
+  ]
+}

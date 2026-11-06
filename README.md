@@ -17,7 +17,10 @@ English | [中文](README_ZH.md)
 - Strict JSONL datasets, unique sample IDs, canonical dataset hashes and immutable stored inputs.
 - Explicit fixture, Transformers/PyTorch and streaming OpenAI-compatible backends. Errors never silently switch providers.
 - SQLite results with per-sample idempotent writes, cross-process coordinator locks and restart of uncommitted samples.
-- Local bounded concurrency or optional local Ray tasks; only worker/system failures receive one Ray retry.
+- True Transformers batching with left padding, masks, per-sample limits and EOS-aware token accounting.
+- Local Ray shards with declared CPU resources, bounded in-flight tasks and configurable system/HTTP retries.
+- Same-origin vLLM Prometheus snapshots with reset and series-change detection.
+- Real PaiCLI integration with disposable task directories, fixed assertions and separate error/policy outcomes.
 - Exact-string and strict JSON-value scoring over the entire dataset, including failed and pending samples in the denominator.
 - Escaped, self-contained HTML and JSON reports, measured TTFT/latency and token usage when available.
 - A loopback API with bounded admission, strict request parsing and a server-selected inference endpoint.
@@ -61,7 +64,7 @@ python -m modelbench run examples/text-smoke.jsonl \
   --device cuda --max-new-tokens 32
 ```
 
-Transformers uses explicit tokenization, attention masks, model evaluation/inference mode and GPU synchronization. It applies the tokenizer's chat template when available. The baseline is one prompt at a time; it does not claim batched GPU optimization or training capability. Model initialization is excluded from request latency but included in the overall run clock. Generation timeout is cooperative between tokens, not a hard GPU/process deadline.
+Transformers uses explicit tokenization, attention masks, model evaluation/inference mode and GPU synchronization. It applies the tokenizer's chat template when available. Use `--batch-size 4` for one padded tokenization and one model generation per batch. Oversized samples fail independently. Sample latency is the full batch wait, never divided by batch size; unique batch timing is reported separately. Model initialization is excluded from request latency but included in the overall run clock. Generation timeout is cooperative between tokens, not a hard GPU/process deadline.
 
 For a locally started vLLM server:
 
@@ -70,7 +73,7 @@ sh scripts/serve_vllm.sh /path/to/downloaded/model Qwen/Qwen2.5-0.5B-Instruct
 python -m modelbench run examples/text-smoke.jsonl \
   --backend openai --model Qwen/Qwen2.5-0.5B-Instruct \
   --revision 7ae557604adf67be50417f59c2c2f167def9a775 \
-  --base-url http://127.0.0.1:18000/v1 --concurrency 2
+  --base-url http://127.0.0.1:18000/v1 --concurrency 2 --collect-metrics
 ```
 
 The revision on HTTP runs is a declared experimental setting, not independent proof of the remote server's weights. No API key is needed for the supplied loopback server. If another authorized endpoint requires one, set `MODELBENCH_API_KEY` in the worker environment; credentials are never part of stored configuration or Ray task arguments.
@@ -83,6 +86,7 @@ Overall token throughput is reported only for a complete, error-free, single-att
 
 ```sh
 python -m modelbench compare FIRST_RUN_ID SECOND_RUN_ID
+python -m modelbench compare FIRST_RUN_ID SECOND_RUN_ID --controlled-variable batch_size
 python scripts/campaign.py examples/text-smoke.jsonl \
   --backend openai --model Qwen/Qwen2.5-0.5B-Instruct \
   --revision 7ae557604adf67be50417f59c2c2f167def9a775 \
@@ -98,7 +102,7 @@ After interruption, use `python scripts/campaign.py --resume --out runs/campaign
 
 ```sh
 python -m pip install ".[ray]"
-python -m modelbench run examples/fixture.jsonl --executor ray --concurrency 2
+python -m modelbench run examples/fixture.jsonl --executor ray --concurrency 2 --shard-size 2 --cpus-per-task 0.5 --task-retries 1
 python scripts/ray_fault_probe.py
 python -m modelbench serve --port 8765 --inference-url http://127.0.0.1:18000/v1
 ```
@@ -106,6 +110,18 @@ python -m modelbench serve --port 8765 --inference-url http://127.0.0.1:18000/v1
 Ray starts an explicit local cluster; the program does not discover a remote cluster. Workers return results to the single coordinator. A retried worker may repeat inference, while unique stored sample IDs prevent duplicate scoring. The standalone fault probe intentionally exits one private Ray worker, verifies recovery and shuts down its cluster.
 
 Open the local API docs at `http://127.0.0.1:8765/docs`. POST `/api/runs` accepts `samples` and `config`; with the command above, set `config.base_url` to `http://127.0.0.1:18000/v1`. GET `/api/runs/{id}` and `/api/runs/{id}/report` return status and the report. The API permits fixture or its configured HTTP endpoint. Loading local Transformers models is CLI-only. Do not expose this unauthenticated local API to a network.
+
+## PaiCLI Agent evaluation
+
+Point to a trusted PaiCLI checkout. The harness calls its actual Agent, tool registry and ledger:
+
+```sh
+python -m modelbench agent-eval examples/agent-suite.json --paicli-root /path/to/paicli-python --out runs/agent-contract-001
+sh scripts/serve_vllm_agent.sh /path/to/downloaded/model Qwen/Qwen2.5-0.5B-Instruct
+python -m modelbench agent-eval examples/agent-live.json --mode live --paicli-root /path/to/paicli-python --out runs/agent-live-001
+```
+
+Each task gets a fresh temporary directory. Only read_file/list_files/write_file are exposed, with explicit write-path authorization. Frozen inputs/config/source hashes and visible transcripts accompany fixed assertions. Task success, negative-contract passes, tool errors, blocked attempts and observed violations are separate. Scripted replies are contract tests, not model quality evidence. Live mode accepts loopback endpoints only. No shell or generated code is executed; this is an application policy, not an OS sandbox. Output directories must be new.
 
 ## Verification and limits
 
@@ -120,3 +136,9 @@ This version does not implement multi-host Ray operation, multi-GPU inference, H
 ## Components and data
 
 The project implements the dataset protocol, coordinator, storage, adapters, scoring and reporting. PyTorch/Transformers perform model computation; vLLM provides serving; Ray provides distributed runtime primitives. Those engines are upstream components, not original implementations here. Model weights and their licenses remain with their respective publishers and are not bundled. Private runs, models, credentials and virtual environments are excluded from Git.
+
+## Execution and observation controls
+
+`--collect-metrics` collects same-origin `/metrics` before and after a run, including queue/cache gauges, token counters and latency histogram sums/counts. Deltas are server-global and may include other clients. Missing data, counter resets and changing series are explicit; observation overhead is excluded from the inference wall clock.
+
+Each Ray shard reuses one backend and runs its samples sequentially; concurrency bounds in-flight shards. `--task-retries 0..3` retries a failed worker's entire shard. HTTP `--inference-retries 0..3` defaults to zero and retries only connection failures, timeouts and rate limits, preserving actual attempt counts.

@@ -7,6 +7,7 @@ import math
 import os
 from pathlib import Path
 import tempfile
+from .telemetry import metric_delta
 
 
 def _finite_nonnegative(value):
@@ -150,6 +151,20 @@ def summarize(run: dict, results: list[dict]) -> dict:
     tokens = {"input": _tokens(generations, "input_tokens"), "output": _tokens(generations, "output_tokens")}
     resolved = [(g.get("metadata") or {}).get("resolved_revision") for g in generations]
     resolved = [value for value in resolved if isinstance(value, str) and value.strip()]
+    observations = deepcopy(run.get('observations', []))
+    by_attempt = ({attempt['id']: {} for attempt in run.get('attempts', [])}
+                  if config.get('collect_metrics') else {})
+    for observation in observations:
+        by_attempt.setdefault(observation['attempt_id'], {})[observation['phase']] = observation['snapshot']
+    metric_windows = [{'attempt_id': key, 'before': value.get('before'), 'after': value.get('after'),
+        'status': 'available' if all(value.get(p, {}).get('status') in {'ok', 'partial'} for p in ('before','after')) else 'unavailable',
+        'delta': metric_delta(value['before'], value['after']) if 'before' in value and 'after' in value else None}
+        for key, value in sorted(by_attempt.items())]
+    batches = {}
+    for generation in generations:
+        metadata = generation.get('metadata') or {}
+        if metadata.get('batch_id'):
+            batches[metadata['batch_id']] = {'elapsed_s': metadata.get('batch_latency_s')}
     return {
         "schema_version": 1,
         "run_id": run["id"], "status": run.get("status"), "created_at": run.get("created_at"),
@@ -160,6 +175,8 @@ def summarize(run: dict, results: list[dict]) -> dict:
                   "resolved_revision_missing_samples": len(generations) - len(resolved),
                   "reported": sorted({g["model"] for g in generations
                                       if isinstance(g.get("model"), str) and g["model"]})},
+        "execution_devices": sorted({str(g['metadata']['device']) for g in generations
+                                     if (g.get('metadata') or {}).get('device')}),
         "fixture_mode": fixture, "notice": notice,
         "evaluation_complete": not evaluation_blockers,
         "evaluation_blockers": evaluation_blockers,
@@ -167,10 +184,17 @@ def summarize(run: dict, results: list[dict]) -> dict:
         "total": total, "completed": len(indexed), "succeeded": len(successful),
         "errors": len(failures), "pending": total - len(indexed), "correct": correct,
         "accuracy_all_samples": correct / total if total else None,
+        "failure_rate_all_samples": len(failures) / total if total else None,
         "error_codes": dict(sorted(Counter(str(row.get("error_code") or "unknown")
                                             for row in failures).items())),
         "metrics_scope": "successful_requests",
         "latency_s": _timing(generations, "elapsed_s"), "ttft_s": _timing(generations, "ttft_s"),
+        "sample_latency_s": _timing([{'elapsed_s': (g.get('metadata') or {}).get('total_inference_elapsed_s', g.get('elapsed_s'))}
+                                    for g in generations], 'elapsed_s'),
+        "latency_scope": "each_sample_waits_for_whole_batch" if config.get('batch_size', 1) > 1 else "request",
+        "batch_latency_s": _timing(list(batches.values()), 'elapsed_s'),
+        "server_metrics": {'scope': 'server_global', 'windows': metric_windows,
+            'notice': '服务指标覆盖同一服务全部请求；前后差值不能排除其它客户端流量。采集开销不计入评测墙钟。'},
         "tokens": tokens,
         **_throughput(run, total, len(successful), len(failures), tokens["output"]["total"]),
         "provenance": {
@@ -190,13 +214,18 @@ def summarize(run: dict, results: list[dict]) -> dict:
     }
 
 
-def compare_summaries(a: dict, b: dict) -> dict:
+def compare_summaries(a: dict, b: dict, controlled_variable=None) -> dict:
     """Check recorded conditions, without inferring statistical significance."""
     differences = []
+    if controlled_variable not in {None, 'batch_size', 'concurrency', 'shard_size', 'cpus_per_task'}:
+        raise ValueError('Unsupported controlled variable')
     if a.get("dataset_sha256") != b.get("dataset_sha256"):
         differences.append({"field": "dataset_sha256", "left": a.get("dataset_sha256"),
                             "right": b.get("dataset_sha256")})
     left_config, right_config = a.get("config", {}), b.get("config", {})
+    if a.get('execution_devices') != b.get('execution_devices'):
+        differences.append({'field': 'execution_devices', 'left': a.get('execution_devices'),
+                            'right': b.get('execution_devices')})
     # Include future generation parameters, not merely today's named keys.
     for name in sorted(set(left_config) | set(right_config)):
         if left_config.get(name) != right_config.get(name):
@@ -211,7 +240,8 @@ def compare_summaries(a: dict, b: dict) -> dict:
     if left_resolved != right_resolved:
         differences.append({"field": "model.resolved_revisions", "left": left_resolved, "right": right_resolved})
     reasons = []
-    if differences:
+    uncontrolled = [d for d in differences if d['field'] != 'config.' + str(controlled_variable)]
+    if uncontrolled:
         reasons.append("数据指纹、模型或执行/生成参数不同")
     if a.get("fixture_mode") or b.get("fixture_mode"):
         reasons.append("包含 fixture 演示成绩")
@@ -228,9 +258,14 @@ def compare_summaries(a: dict, b: dict) -> dict:
     if not a.get("evaluation_complete") or not b.get("evaluation_complete"):
         reasons.append("存在执行失败或非 fixture 评测证据不完整")
     comparable = not reasons
-    notice = ("记录条件一致，可比较描述性指标；硬件和服务负载仍需核验，本结果不证明统计显著差异。"
+    notice = ("除声明的对照变量外记录条件一致，可比较描述性指标；硬件和服务负载仍需核验，本结果不证明统计显著差异。"
               if comparable else "不可作同条件性能结论：" + "；".join(reasons) + "。")
-    return {"comparable": comparable, "differences": differences, "reasons": reasons, "notice": notice}
+    deltas = {name: b[name] - a[name] if _finite_nonnegative(a.get(name)) and _finite_nonnegative(b.get(name)) else None
+              for name in ['accuracy_all_samples', 'failure_rate_all_samples', 'overall_throughput_tokens_per_s']}
+    return {"comparable": comparable, "controlled_variable": controlled_variable,
+            "differences": differences, "reasons": reasons, "notice": notice,
+            "descriptive_deltas_right_minus_left": deltas,
+            "delta_notice": '差值仅描述所选记录；comparable=false 时不能据此归因性能变化。'}
 
 
 def _text(value):
@@ -309,7 +344,7 @@ def render_html(summary: dict, results: list[dict]) -> str:
          f"{summary['correct']} 正确 / {summary['total']} 全部样本"),
         ("已完成", summary["completed"], f"成功 {summary['succeeded']} · 失败 {summary['errors']}"),
         ("待执行", summary["pending"], "未执行样本仍计入分母"),
-        ("请求延迟 P95", _number(summary["latency_s"]["p95"], " s"), "仅成功且真实可测的请求"),
+        ("样本等待延迟 P95", _number(summary["sample_latency_s"]["p95"], " s"), "包括启用的 HTTP 重试与退避；批量模式等待整批"),
     ]
     card_html = "".join(f'<div class="card"><span>{_text(label)}</span><div class="value">{_text(value)}</div>'
                         f'<small>{_text(note)}</small></div>' for label, value, note in cards)
@@ -317,7 +352,7 @@ def render_html(summary: dict, results: list[dict]) -> str:
         f'<tr><td>{label}</td><td>{_number(summary[key]["p50"], " s")}</td>'
         f'<td>{_number(summary[key]["p95"], " s")}</td><td>{_text(summary[key]["measured_samples"])}</td>'
         f'<td>{_text(summary[key]["missing_samples"])}</td></tr>'
-        for label, key in (("请求总延迟", "latency_s"), ("首输出时间 TTFT", "ttft_s")))
+        for label, key in (("最终尝试延迟", "latency_s"), ("样本完整等待", "sample_latency_s"), ("最终尝试首输出 TTFT", "ttft_s")))
     token_lines = "".join(
         f'<p>{label} token 总量：<strong>{_text(metric["total"])}</strong>；'
         f'已知部分：{_text(metric["known_total"])}；实测 {metric["measured_samples"]} / '
@@ -343,6 +378,9 @@ def render_html(summary: dict, results: list[dict]) -> str:
 {'<p>' + _text(summary["throughput_unavailable_reason"]) + '</p>' if summary["throughput_unavailable_reason"] else ''}
 <details><summary>查看执行尝试与墙钟记录</summary><div class="detail-body"><pre>{_text(summary["attempts"])}</pre></div></details>
 <p>执行错误分类：{_text(summary["error_codes"])}</p><p>缺失记录字段：{_text(summary["missing_fields"])}</p>
+<p>完整样本失败率：{_number(summary.get('failure_rate_all_samples'))}；延迟口径：{_text(summary.get('latency_scope'))}。</p>
+<details><summary>查看按批次去重的生成耗时</summary><div class="detail-body"><pre>{_text(summary.get('batch_latency_s'))}</pre></div></details>
+<details><summary>查看 vLLM 服务指标与前后差值</summary><div class="detail-body"><pre>{_text(summary.get('server_metrics'))}</pre></div></details>
 <p>非 fixture 评测记录：<strong>{'完整' if summary["evaluation_complete"] else '不完整'}</strong></p>
 <p class="subtle">{_text(summary["evidence_notice"])}</p>
 <details><summary>查看评测记录缺失或不一致项</summary><div class="detail-body"><pre>{_text(summary["evaluation_blockers"])}</pre></div></details>

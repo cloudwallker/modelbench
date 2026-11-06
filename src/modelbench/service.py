@@ -11,6 +11,7 @@ from .reporting import summarize
 from .runner import execute
 from .scoring import score
 from .storage import Store
+from .telemetry import collect_metrics
 
 
 class RunBusy(RuntimeError):
@@ -63,6 +64,18 @@ class Service:
         rows = self.store.results(run_id)
         return summarize(run, rows), rows
 
+    def _observe(self, attempt_id, phase, base_url):
+        # Optional telemetry never changes an inference outcome. If its own
+        # persistence fails, the missing window remains explicit in the report.
+        try:
+            snapshot = collect_metrics(base_url)
+        except Exception:
+            snapshot = {'status': 'error', 'error_code': 'collection_error', 'scope': 'server_global'}
+        try:
+            self.store.save_observation(attempt_id, phase, snapshot)
+        except Exception:
+            pass
+
     def run(self, run_id):
         run = self.store.get_run(run_id)
         with self.lock(run_id):
@@ -75,16 +88,21 @@ class Service:
             config = RunConfig.from_dict(run['config'])
             self.store.set_status(run_id, 'running')
             attempt_id = self.store.start_attempt(run_id, len(pending))
-            start = time.perf_counter()
+            start = None
+            elapsed = lambda: time.perf_counter() - start if start is not None else 0.0
             lookup = {s.id: s for s in pending}
             received = set()
             try:
+                if config.collect_metrics:
+                    self._observe(attempt_id, 'before', config.base_url)
+                start = time.perf_counter()
                 for sample_id, generation in execute(config, pending, executor=config.executor):
                     if sample_id not in lookup or sample_id in received:
                         raise RuntimeError('Executor returned an invalid result identity')
                     received.add(sample_id)
                     if isinstance(generation, BackendError):
                         result = self._error(sample_id, generation.code)
+                        result['execution'] = generation.metadata
                     else:
                         result = {'sample_id': sample_id, 'status': 'success', 'output': generation.text,
                                   'error_code': None, 'score': score(lookup[sample_id], generation.text),
@@ -93,17 +111,20 @@ class Service:
                 if received != set(lookup):
                     raise RuntimeError('Executor omitted samples')
             except (KeyboardInterrupt, SystemExit):
-                self.store.finish_attempt(attempt_id, time.perf_counter() - start, 'interrupted')
+                self.store.finish_attempt(attempt_id, elapsed(), 'interrupted')
                 self.store.set_status(run_id, 'interrupted')
                 raise
             except Exception:
                 for sample in pending:
                     self.store.save_result(run_id, sample.id, self._error(sample.id, 'executor_failed'))
-                self.store.finish_attempt(attempt_id, time.perf_counter() - start, 'failed')
+                self.store.finish_attempt(attempt_id, elapsed(), 'failed')
                 self.store.set_status(run_id, 'failed')
             else:
-                self.store.finish_attempt(attempt_id, time.perf_counter() - start, 'completed')
+                self.store.finish_attempt(attempt_id, elapsed(), 'completed')
                 self.store.set_status(run_id, 'completed')
+            finally:
+                if config.collect_metrics:
+                    self._observe(attempt_id, 'after', config.base_url)
         return self.summary(run_id)
 
     @staticmethod

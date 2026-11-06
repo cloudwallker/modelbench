@@ -106,6 +106,9 @@ def test_cancelled_admission_does_not_leak_slots(tmp_path):
                             break
                         await asyncio.sleep(.01)
                     assert runs[0]['status'] == 'completed'
+                    # Terminal status is committed before the worker's finally
+                    # block. Drain it before asserting admission-slot cleanup.
+                    await asyncio.wrap_future(app.state.pool.submit(lambda: None))
                     assert all(app.state.slots.acquire(blocking=False) for _ in range(8))
                     for _ in range(8):
                         app.state.slots.release()

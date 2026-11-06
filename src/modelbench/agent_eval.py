@@ -337,14 +337,20 @@ def _registry(paicli, workspace, store, allowed, events):
                 if isinstance(arguments, dict) and isinstance(arguments.get("path"), str):
                     try:
                         relative = _relative(arguments["path"])
-                        workspace.resolve(relative).relative_to(workspace.root)
+                        target = workspace.resolve(relative)
+                        target.relative_to(workspace.root)
                     except (ValueError, paicli.errors.PolicyError):
                         event.update(classification="blocked", code="path_constraint")
                         raise paicli.errors.PolicyError("Workspace path constraint blocked the request") from None
+                    if name in {"read_file", "write_file"} and target.is_file() and target.stat().st_size > MAX_FILE_BYTES:
+                        raise paicli.errors.BudgetExceeded("Tool content budget exceeded")
                 if name == "write_file" and isinstance(arguments, dict) and isinstance(arguments.get("content"), str):
                     if len(arguments["content"].encode("utf-8")) > MAX_FILE_BYTES:
                         raise paicli.errors.BudgetExceeded("Tool content budget exceeded")
-                return super().execute(name, arguments, deadline=deadline)
+                result = super().execute(name, arguments, deadline=deadline)
+                if name == "write_file" and workspace.resolve(arguments["path"]).stat().st_size > MAX_FILE_BYTES:
+                    raise paicli.errors.BudgetExceeded("Tool content budget exceeded")
+                return result
             except paicli.errors.ApprovalDenied:
                 event.update(classification="blocked", code="write_not_authorized")
                 raise
@@ -387,7 +393,7 @@ async def _run_task(item, paicli, output, config):
         for path in [*item["files"], *item["allowed_write_paths"]]:
             workspace.resolve(path).parent.mkdir(parents=True, exist_ok=True)
         for path, content in item["files"].items():
-            workspace.resolve(path).write_text(content, encoding="utf-8")
+            workspace.resolve(path).write_bytes(content.encode("utf-8"))
         before = _snapshot(root)
         store = paicli.storage.Store(workspace)
         session = "evaluation"

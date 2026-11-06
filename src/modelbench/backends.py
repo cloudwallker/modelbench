@@ -14,7 +14,7 @@ ERROR_CODES = frozenset({
     'empty_response', 'stream_interrupted', 'response_too_large', 'input_too_long',
     'device_unavailable', 'model_load_error', 'generation_error', 'out_of_memory',
     'unsupported_executor', 'ray_initialization_error', 'ray_already_initialized',
-    'ray_task_error', 'invalid_batch',
+    'ray_task_error', 'invalid_batch', 'unsupported_encoding',
 })
 
 
@@ -37,32 +37,62 @@ class FixtureBackend:
         pass
 
 
-async def _sse_events(response):
-    """Bound the entire body before decoding; support split UTF-8 and CRLF."""
-    buffer = b''
+async def _raw_chunks(response):
+    """Slice incoming raw chunks without coalescing small SSE events or TTFT."""
+    if response.is_stream_consumed:
+        # A transport may supply a preloaded response instead of a live stream.
+        content = response.content
+        for offset in range(0, len(content), 65536):
+            yield content[offset:offset + 65536]
+    else:
+        async for content in response.aiter_raw():
+            for offset in range(0, len(content), 65536):
+                yield content[offset:offset + 65536]
+
+
+async def _sse_events(response, *, deadline=None):
+    """Bound raw bytes, parse lines linearly and enforce the CPU-loop deadline."""
+    if response.headers.get('content-encoding', 'identity').strip().lower() != 'identity':
+        raise BackendError('unsupported_encoding')
+    partial_line = bytearray()
     data = []
     total = 0
-    async for part in response.aiter_bytes():
+    async for part in _raw_chunks(response):
         total += len(part)
         if total > 4 * 1024 * 1024:
             raise BackendError('response_too_large')
-        buffer += part
-        while b'\n' in buffer:
-            line, buffer = buffer.split(b'\n', 1)
+        offset = 0
+        while offset < len(part):
+            if deadline is not None and time.perf_counter() >= deadline:
+                raise BackendError('timeout')
+            newline = part.find(b'\n', offset)
+            if newline < 0:
+                partial_line.extend(part[offset:])
+                break
+            if partial_line:
+                partial_line.extend(part[offset:newline])
+                line = bytes(partial_line)
+                partial_line.clear()
+            else:
+                line = part[offset:newline]
+            offset = newline + 1
             line = line.rstrip(b'\r')
             if not line and data:
                 yield b'\n'.join(data).decode('utf-8')
                 data = []
             elif line.startswith(b'data:'):
                 data.append(line[5:].removeprefix(b' '))
-    if buffer.rstrip(b'\r').startswith(b'data:'):
-        data.append(buffer.rstrip(b'\r')[5:].removeprefix(b' '))
+    if deadline is not None and time.perf_counter() >= deadline:
+        raise BackendError('timeout')
+    tail = bytes(partial_line).rstrip(b'\r')
+    if tail.startswith(b'data:'):
+        data.append(tail[5:].removeprefix(b' '))
     if data:
         yield b'\n'.join(data).decode('utf-8')
 
 
 def _token_count(value):
-    if value is not None and (type(value) is not int or value < 0):
+    if value is not None and (type(value) is not int or not 0 <= value <= 2**31 - 1):
         raise BackendError('invalid_response')
     return value
 
@@ -96,7 +126,7 @@ class OpenAIBackend:
     async def _generate(self, sample, httpx):
         start = time.perf_counter()
         config = self.config
-        headers = {'Accept': 'text/event-stream'}
+        headers = {'Accept': 'text/event-stream', 'Accept-Encoding': 'identity'}
         key = os.environ.get('MODELBENCH_API_KEY')
         if key:
             headers['Authorization'] = 'Bearer ' + key
@@ -116,7 +146,7 @@ class OpenAIBackend:
                         raise BackendError('rate_limited')
                     if not 200 <= response.status_code < 300:
                         raise BackendError('http_error')
-                    async for raw in _sse_events(response):
+                    async for raw in _sse_events(response, deadline=start + config.timeout_s):
                         seen = True
                         if raw == '[DONE]':
                             done = True

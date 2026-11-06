@@ -1,0 +1,4 @@
+{"id":"arithmetic-1","prompt":"What is 2 + 3? Reply with only the integer, no explanation.","expected":"5","scorer":"exact"}
+{"id":"arithmetic-2","prompt":"What is 7 - 4? Reply with only the integer, no explanation.","expected":"3","scorer":"exact"}
+{"id":"copy-word","prompt":"Repeat exactly this word and nothing else: apple","expected":"apple","scorer":"exact"}
+{"id":"json-extract","prompt":"Return a JSON object with exactly one field named color. The color is red. Return only JSON.","expected":{"color":"red"},"scorer":"json"}

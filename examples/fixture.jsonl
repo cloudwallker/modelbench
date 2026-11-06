@@ -1,0 +1,4 @@
+{"id":"echo-en","prompt":"Echo: modelbench","expected":"modelbench","scorer":"exact"}
+{"id":"echo-zh","prompt":"Echo: 本机评测","expected":"本机评测","scorer":"exact"}
+{"id":"json-object","prompt":"Echo: {\"count\":2,\"ok\":true}","expected":{"count":2,"ok":true},"scorer":"json"}
+{"id":"intentional-failure","prompt":"Echo: wrong","expected":"right","scorer":"exact"}

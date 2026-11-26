@@ -1,6 +1,9 @@
 """Bounded task execution; the coordinator remains the only persistence writer."""
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from dataclasses import replace
 import itertools
+import math
+import time
 
 from .backends import build_backend, safe_error
 from .models import BackendError, Generation, RunConfig, Sample
@@ -20,6 +23,31 @@ def _close(backend):
         pass
 
 
+def _generate_retry(backend, sample, config):
+    """Only known transient HTTP failures retry; no retry of malformed output."""
+    started = time.perf_counter()
+    for attempt in range(1, config.inference_retries + 2):
+        result = _generate(backend, sample)
+        if not isinstance(result, BackendError) or result.code not in {'connection_error', 'timeout', 'rate_limited'}:
+            break
+        if attempt <= config.inference_retries:
+            time.sleep(min(.1 * 2 ** (attempt - 1), 1))
+    if config.inference_retries:
+        metadata = {**result.metadata, 'inference_attempts': attempt,
+                    'total_inference_elapsed_s': time.perf_counter() - started}
+        if isinstance(result, BackendError):
+            result = BackendError(result.code, metadata)
+        else:
+            result = replace(result, metadata=metadata)
+    return result
+
+
+def _chunks(samples, size):
+    iterator = iter(samples)
+    while chunk := list(itertools.islice(iterator, size)):
+        yield chunk
+
+
 def _local(config, samples):
     try:
         backend = build_backend(config)
@@ -29,16 +57,27 @@ def _local(config, samples):
             yield sample.id, BackendError(failure.code)
         return
     try:
+        if config.backend == 'transformers' and config.batch_size > 1:
+            for chunk in _chunks(samples, config.batch_size):
+                try:
+                    results = backend.generate_batch(chunk)
+                    if len(results) != len(chunk) or not all(isinstance(r, (Generation, BackendError)) for r in results):
+                        raise BackendError('invalid_response')
+                except Exception as error:
+                    results = [safe_error(error) for _ in chunk]
+                for sample, result in zip(chunk, results):
+                    yield sample.id, result
+            return
         if config.backend == 'transformers' or config.concurrency == 1:
             for sample in samples:
-                yield sample.id, _generate(backend, sample)
+                yield sample.id, _generate_retry(backend, sample, config)
             return
         pool = ThreadPoolExecutor(max_workers=config.concurrency)
         pending = {}
         iterator = iter(samples)
         try:
             for sample in itertools.islice(iterator, config.concurrency):
-                pending[pool.submit(_generate, backend, sample)] = sample.id
+                pending[pool.submit(_generate_retry, backend, sample, config)] = sample.id
             while pending:
                 ready, _ = wait(pending, return_when=FIRST_COMPLETED)
                 for future in ready:
@@ -46,7 +85,7 @@ def _local(config, samples):
                     yield sample_id, future.result()
                     sample = next(iterator, None)
                     if sample is not None:
-                        pending[pool.submit(_generate, backend, sample)] = sample.id
+                        pending[pool.submit(_generate_retry, backend, sample, config)] = sample.id
         finally:
             for future in pending:
                 future.cancel()
@@ -69,6 +108,26 @@ def _ray_worker(config_dict, sample_dict):
             _close(backend)
 
 
+def _ray_shard(config_dict, sample_dicts):
+    config = RunConfig.from_dict(config_dict)
+    samples = [Sample.from_dict(value) for value in sample_dicts]
+    backend = None
+    try:
+        backend = build_backend(config)
+        outcomes = []
+        for sample in samples:
+            result = _generate_retry(backend, sample, config)
+            payload = ({'error': result.code, 'metadata': result.metadata} if isinstance(result, BackendError)
+                       else {'generation': result.to_dict()})
+            outcomes.append({'sample_id': sample.id, **payload})
+        return outcomes
+    except Exception as error:
+        return [{'sample_id': s.id, 'error': safe_error(error).code} for s in samples]
+    finally:
+        if backend is not None:
+            _close(backend)
+
+
 def _ray(config, samples):
     try:
         import ray
@@ -82,7 +141,8 @@ def _ray(config, samples):
             failure = 'ray_already_initialized'
         else:
             # Explicit "local" ignores RAY_ADDRESS and never discovers a remote cluster.
-            ray.init(address='local', num_cpus=config.concurrency, include_dashboard=False, log_to_driver=False)
+            ray.init(address='local', num_cpus=math.ceil(config.concurrency * config.cpus_per_task),
+                     include_dashboard=False, log_to_driver=False)
             owned, failure = True, None
     except Exception:
         failure = 'ray_initialization_error'
@@ -91,43 +151,57 @@ def _ray(config, samples):
             yield sample.id, BackendError(failure)
         return
     pending = {}
-    iterator = iter(samples)
+    iterator = iter(_chunks(samples, config.shard_size))
     try:
-        # Retry one worker/system failure. Model errors are returned as data, not
-        # raised; inference may repeat, but only the coordinator commits results.
-        task = ray.remote(num_cpus=1, max_retries=1, retry_exceptions=False)(_ray_worker)
-        def submit(sample):
+        # A failed worker retries its whole shard (at least once execution).
+        # Only the coordinator commits immutable results, once per sample ID.
+        task = ray.remote(num_cpus=config.cpus_per_task, max_retries=config.task_retries,
+                          retry_exceptions=False)(_ray_shard)
+        def submit(shard):
             # Environment (including MODELBENCH_API_KEY) is never a task argument.
-            return task.remote(config.to_dict(), sample.to_dict())
-        for sample in itertools.islice(iterator, config.concurrency):
+            return task.remote(config.to_dict(), [s.to_dict() for s in shard])
+        for shard in itertools.islice(iterator, config.concurrency):
             try:
-                pending[submit(sample)] = sample.id
+                pending[submit(shard)] = [s.id for s in shard]
             except Exception:
-                yield sample.id, BackendError('ray_task_error')
+                for sample in shard:
+                    yield sample.id, BackendError('ray_task_error')
         while pending:
             ready, _ = ray.wait(list(pending), num_returns=1)
             for ref in ready:
-                sample_id = pending.pop(ref)
+                sample_ids = pending.pop(ref)
                 try:
-                    value = ray.get(ref)
-                    result = safe_error(BackendError(value['error'])) if 'error' in value else Generation(**value['generation'])
+                    values = ray.get(ref)
+                    if not isinstance(values, list) or [v['sample_id'] for v in values] != sample_ids:
+                        raise ValueError('Invalid shard identities')
+                    results = []
+                    for value in values:
+                        if 'error' in value:
+                            result = BackendError(safe_error(BackendError(value['error'])).code, value.get('metadata', {}))
+                        else:
+                            result = Generation(**value['generation'])
+                        results.append(result)
                 except Exception:
-                    result = BackendError('ray_task_error')
-                yield sample_id, result
-                sample = next(iterator, None)
-                if sample is not None:
+                    results = [BackendError('ray_task_error') for _ in sample_ids]
+                yield from zip(sample_ids, results)
+                shard = next(iterator, None)
+                if shard is not None:
                     try:
-                        pending[submit(sample)] = sample.id
+                        pending[submit(shard)] = [s.id for s in shard]
                     except Exception:
-                        yield sample.id, BackendError('ray_task_error')
+                        for sample in shard:
+                            yield sample.id, BackendError('ray_task_error')
         # Submission failures must not silently drop the unconsumed denominator.
-        for sample in iterator:
-            yield sample.id, BackendError('ray_task_error')
+        for shard in iterator:
+            for sample in shard:
+                yield sample.id, BackendError('ray_task_error')
     except Exception:
-        for sample_id in pending.values():
-            yield sample_id, BackendError('ray_task_error')
-        for sample in iterator:
-            yield sample.id, BackendError('ray_task_error')
+        for sample_ids in pending.values():
+            for sample_id in sample_ids:
+                yield sample_id, BackendError('ray_task_error')
+        for shard in iterator:
+            for sample in shard:
+                yield sample.id, BackendError('ray_task_error')
     finally:
         for ref in pending:
             try:

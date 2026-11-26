@@ -1,4 +1,6 @@
-# Separate Linux/WSL environment. GPU validation uses this fixed engine stack.
+# HISTORICAL REPRODUCTION ONLY: known vulnerabilities were found on 2026-11-07.
+# This is the previously measured stack, NOT a secure new-deployment baseline.
+# See docs/ModelBench_安全检查.md. Keep local-only; do not install for new services.
 vllm==0.11.0
 torch==2.8.0
 transformers==4.57.6

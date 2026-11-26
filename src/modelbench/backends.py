@@ -3,6 +3,7 @@ import asyncio
 import json
 import os
 import time
+import uuid
 
 from .models import BackendError, Generation
 
@@ -13,7 +14,7 @@ ERROR_CODES = frozenset({
     'empty_response', 'stream_interrupted', 'response_too_large', 'input_too_long',
     'device_unavailable', 'model_load_error', 'generation_error', 'out_of_memory',
     'unsupported_executor', 'ray_initialization_error', 'ray_already_initialized',
-    'ray_task_error',
+    'ray_task_error', 'invalid_batch', 'unsupported_encoding',
 })
 
 
@@ -36,32 +37,62 @@ class FixtureBackend:
         pass
 
 
-async def _sse_events(response):
-    """Bound the entire body before decoding; support split UTF-8 and CRLF."""
-    buffer = b''
+async def _raw_chunks(response):
+    """Slice incoming raw chunks without coalescing small SSE events or TTFT."""
+    if response.is_stream_consumed:
+        # A transport may supply a preloaded response instead of a live stream.
+        content = response.content
+        for offset in range(0, len(content), 65536):
+            yield content[offset:offset + 65536]
+    else:
+        async for content in response.aiter_raw():
+            for offset in range(0, len(content), 65536):
+                yield content[offset:offset + 65536]
+
+
+async def _sse_events(response, *, deadline=None):
+    """Bound raw bytes, parse lines linearly and enforce the CPU-loop deadline."""
+    if response.headers.get('content-encoding', 'identity').strip().lower() != 'identity':
+        raise BackendError('unsupported_encoding')
+    partial_line = bytearray()
     data = []
     total = 0
-    async for part in response.aiter_bytes():
+    async for part in _raw_chunks(response):
         total += len(part)
         if total > 4 * 1024 * 1024:
             raise BackendError('response_too_large')
-        buffer += part
-        while b'\n' in buffer:
-            line, buffer = buffer.split(b'\n', 1)
+        offset = 0
+        while offset < len(part):
+            if deadline is not None and time.perf_counter() >= deadline:
+                raise BackendError('timeout')
+            newline = part.find(b'\n', offset)
+            if newline < 0:
+                partial_line.extend(part[offset:])
+                break
+            if partial_line:
+                partial_line.extend(part[offset:newline])
+                line = bytes(partial_line)
+                partial_line.clear()
+            else:
+                line = part[offset:newline]
+            offset = newline + 1
             line = line.rstrip(b'\r')
             if not line and data:
                 yield b'\n'.join(data).decode('utf-8')
                 data = []
             elif line.startswith(b'data:'):
                 data.append(line[5:].removeprefix(b' '))
-    if buffer.rstrip(b'\r').startswith(b'data:'):
-        data.append(buffer.rstrip(b'\r')[5:].removeprefix(b' '))
+    if deadline is not None and time.perf_counter() >= deadline:
+        raise BackendError('timeout')
+    tail = bytes(partial_line).rstrip(b'\r')
+    if tail.startswith(b'data:'):
+        data.append(tail[5:].removeprefix(b' '))
     if data:
         yield b'\n'.join(data).decode('utf-8')
 
 
 def _token_count(value):
-    if value is not None and (type(value) is not int or value < 0):
+    if value is not None and (type(value) is not int or not 0 <= value <= 2**31 - 1):
         raise BackendError('invalid_response')
     return value
 
@@ -95,7 +126,7 @@ class OpenAIBackend:
     async def _generate(self, sample, httpx):
         start = time.perf_counter()
         config = self.config
-        headers = {'Accept': 'text/event-stream'}
+        headers = {'Accept': 'text/event-stream', 'Accept-Encoding': 'identity'}
         key = os.environ.get('MODELBENCH_API_KEY')
         if key:
             headers['Authorization'] = 'Bearer ' + key
@@ -115,7 +146,7 @@ class OpenAIBackend:
                         raise BackendError('rate_limited')
                     if not 200 <= response.status_code < 300:
                         raise BackendError('http_error')
-                    async for raw in _sse_events(response):
+                    async for raw in _sse_events(response, deadline=start + config.timeout_s):
                         seen = True
                         if raw == '[DONE]':
                             done = True
@@ -282,6 +313,107 @@ class TransformersBackend:
             raise BackendError('out_of_memory') from None
         except Exception:
             raise BackendError('generation_error') from None
+
+    def generate_batch(self, samples):
+        """One padded tensor batch, with aligned outcomes and whole-batch latency.
+
+        Overlong inputs are removed before generation; their left-padding columns
+        are also removed. Token counts include each row's first generated EOS,
+        but exclude padding added after that row has finished.
+        """
+        samples = list(samples)
+        if not samples:
+            return []
+        if len(samples) > 32:
+            return [BackendError('invalid_batch') for _ in samples]
+        results = [None] * len(samples)
+        torch, config = self.torch, self.config
+        try:
+            if self.input_limit < 1:
+                return [BackendError('input_too_long') for _ in samples]
+            if self.device == 'cuda':
+                torch.cuda.synchronize()
+                torch.cuda.reset_peak_memory_stats()
+            start = time.perf_counter()
+            use_template = bool(getattr(self.tokenizer, 'chat_template', None))
+            prompts = [self.tokenizer.apply_chat_template(
+                [{'role': 'user', 'content': sample.prompt}], tokenize=False,
+                add_generation_prompt=True) if use_template else sample.prompt for sample in samples]
+            self.tokenizer.padding_side = 'left'
+            encoded = self.tokenizer(prompts, return_tensors='pt', padding=True,
+                                     return_attention_mask=True, truncation=True,
+                                     max_length=self.input_limit + 1,
+                                     add_special_tokens=not use_template)
+            lengths = encoded['attention_mask'].sum(dim=1).tolist()
+            valid = []
+            for index, length in enumerate(lengths):
+                if length > self.input_limit:
+                    results[index] = BackendError('input_too_long')
+                else:
+                    valid.append(index)
+            if not valid:
+                return results
+            padded_width = max(lengths[index] for index in valid)
+            if padded_width < 1:
+                raise BackendError('generation_error')
+            encoded = {key: value[valid, -padded_width:].to(self.device)
+                       for key, value in encoded.items() if key in {'input_ids', 'attention_mask'}}
+
+            class Deadline(self.stopping_base):
+                def __call__(self, _input_ids, _scores, **_kwargs):
+                    return time.perf_counter() - start >= config.timeout_s
+
+            kwargs = {'max_new_tokens': config.max_new_tokens, 'do_sample': config.temperature > 0,
+                      'pad_token_id': self.tokenizer.pad_token_id, 'num_return_sequences': 1,
+                      'return_dict_in_generate': False,
+                      'stopping_criteria': self.stopping_list([Deadline()])}
+            if config.temperature > 0:
+                kwargs['temperature'] = config.temperature
+            with torch.inference_mode():
+                output = self.model.generate(**encoded, **kwargs)
+            if self.device == 'cuda':
+                torch.cuda.synchronize()
+            elapsed = time.perf_counter() - start
+            if elapsed >= config.timeout_s:
+                raise BackendError('timeout')
+            if (output.shape[0] != len(valid)
+                    or not padded_width < output.shape[1] <= padded_width + config.max_new_tokens):
+                raise BackendError('generation_error')
+            eos = getattr(getattr(self.model, 'generation_config', None), 'eos_token_id', None)
+            if eos is None:
+                eos = getattr(self.model.config, 'eos_token_id', None)
+            if eos is None:
+                eos = getattr(self.tokenizer, 'eos_token_id', None)
+            eos_ids = set(eos if isinstance(eos, (list, tuple)) else [] if eos is None else [eos])
+            shared_metadata = {
+                'fixture': False, 'device': self.device, 'requested_revision': config.revision,
+                'resolved_revision': getattr(self.model.config, '_commit_hash', None),
+                'peak_memory_bytes': torch.cuda.max_memory_allocated() if self.device == 'cuda' else None,
+                'prompt_format': 'chat_template' if use_template else 'raw',
+                'batch_id': uuid.uuid4().hex, 'batch_members': [samples[index].id for index in valid],
+                'batch_size': len(valid), 'requested_batch_size': len(samples),
+                'padded_input_tokens': padded_width, 'batch_padded_input_tokens': padded_width * len(valid),
+                'batch_latency_s': elapsed, 'latency_scope': 'whole_batch',
+                'timing_scope': 'batch_tokenization_and_generation', 'timeout_mode': 'cooperative_per_token',
+            }
+            generations = []
+            for row, index in enumerate(valid):
+                tokens = output[row, padded_width:].tolist()
+                for position, token in enumerate(tokens):
+                    if token in eos_ids:
+                        tokens = tokens[:position + 1]
+                        break
+                text = self.tokenizer.decode(tokens, skip_special_tokens=True)
+                generations.append(Generation(text, elapsed, None, int(lengths[index]), len(tokens),
+                                              config.model, dict(shared_metadata)))
+            for index, generation in zip(valid, generations):
+                results[index] = generation
+            return results
+        except torch.cuda.OutOfMemoryError:
+            failure = 'out_of_memory'
+        except Exception as error:
+            failure = safe_error(error, 'generation_error').code
+        return [result if result is not None else BackendError(failure) for result in results]
 
     def close(self):
         self.model = None

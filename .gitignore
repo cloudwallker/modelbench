@@ -18,3 +18,16 @@ tmp/
 *.db-*
 .locks/
 *.log
+
+# Personal agent state, credentials and raw scan artifacts.
+.codex/
+.agents/
+.aws/
+.ssh/
+.pypirc
+.netrc
+id_rsa
+id_ed25519
+*.p12
+*.pfx
+security-reports/

@@ -4,6 +4,12 @@
 
 ModelBench 是本机优先的模型推理与评测工具。数据协议、结果存储、执行协调、规则评分和报告构成首版；通过适配器连接 PyTorch 或 vLLM，Ray 用于本机任务分发。它不自动租云服务器，不把依赖安装等同于能力验收。
 
+## 安全使用前提
+
+先阅读 [安全检查](ModelBench_安全检查.md)：历史 GPU 依赖已命中已知漏洞，requirements-gpu-linux.txt 不是新的安装建议。服务脚本默认阻止七个已审计版本并关闭跨域 origins；手动运行上游命令不受这个保护。可选 torch/ray 安装范围只表达历史兼容范围，不保证选出的版本安全；特别是当前 Transformers <5 的范围需要随 GPU 迁移重新验证。任何新环境均需完整依赖扫描和兼容测试。
+
+HTTP 后端只接受 identity 编码，压缩响应按 unsupported_encoding 记录，原始正文限制为 4 MiB。单样本 token 数仅接受 0 到 2**31-1 的整数；旧记录中非法数值保持原始数据，报告显示缺失而不崩溃。Agent 文件预算依据真实 UTF-8 字节，预置文件不会因 Windows 换行转换扩大。
+
 ## 数据准备
 
 JSONL 每行一条样本，仅允许 id、prompt、expected、scorer。id 唯一，prompt 非空；exact 的 expected 必须是字符串，json 的 expected 是 JSON 值。文件最多 10 MiB、10,000 条；API 最多 1 MiB、1,000 条。重复 JSON 键和非有限数字拒绝。

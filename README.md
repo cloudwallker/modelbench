@@ -12,6 +12,10 @@ English | [中文](README_ZH.md)
 
 *Report from the actual fixture pipeline. Three of four samples pass, including one deliberately incorrect answer; this is not a model benchmark.*
 
+## Security status
+
+The 0.2.1 review fixed four input-handling defects. The base environment audit found no known vulnerabilities after upgrading pip. **The historical GPU environment still has seven packages with advisory matches and is not a new-deployment baseline.** Supplied serving scripts block those audited versions by default. See the [security review](docs/ModelBench_安全检查.md) for remaining risks, test evidence and reproduction steps.
+
 ## What it does
 
 - Strict JSONL datasets, unique sample IDs, canonical dataset hashes and immutable stored inputs.
@@ -33,6 +37,7 @@ Python 3.11+ is required. From this directory:
 python -m venv .venv
 # Windows: .venv\Scripts\activate
 # Linux/macOS: source .venv/bin/activate
+python -m pip install --upgrade pip
 python -m pip install -e ".[test]"
 python -m modelbench doctor
 python -m modelbench run examples/fixture.jsonl
@@ -53,10 +58,9 @@ The fixture backend only echoes prompts prefixed with `Echo: `; it never reads e
 
 Under WSL, keep the GPU virtual environment and package cache on the Linux filesystem, for example `~/.local/share/modelbench/venv`. Avoid `/tmp` for environments that must survive a session; source files may stay in the project directory.
 
-Install GPU dependencies in a separate Linux/WSL environment using [requirements-gpu-linux.txt](requirements-gpu-linux.txt), then install this package there. This optional stack is large; the base install does not install model weights, PyTorch, vLLM or Ray.
+The [GPU requirements snapshot](requirements-gpu-linux.txt) records the previously measured, now known-vulnerable stack for historical evidence only. Do not install it for a new service. The commands below assume a separately audited and compatibility-tested GPU environment; migration to a patched stack is pending. The base install does not install model weights, PyTorch, vLLM or Ray.
 
 ```sh
-python -m pip install -r requirements-gpu-linux.txt
 python -m pip install -e ".[test]"
 python -m modelbench run examples/text-smoke.jsonl \
   --backend transformers --model Qwen/Qwen2.5-0.5B-Instruct \
@@ -66,7 +70,7 @@ python -m modelbench run examples/text-smoke.jsonl \
 
 Transformers uses explicit tokenization, attention masks, model evaluation/inference mode and GPU synchronization. It applies the tokenizer's chat template when available. Use `--batch-size 4` for one padded tokenization and one model generation per batch. Oversized samples fail independently. Sample latency is the full batch wait, never divided by batch size; unique batch timing is reported separately. Model initialization is excluded from request latency but included in the overall run clock. Generation timeout is cooperative between tokens, not a hard GPU/process deadline.
 
-For a locally started vLLM server:
+For a locally started vLLM server in an independently validated environment (the supplied scripts reject the audited historical stack):
 
 ```sh
 sh scripts/serve_vllm.sh /path/to/downloaded/model Qwen/Qwen2.5-0.5B-Instruct
@@ -75,6 +79,8 @@ python -m modelbench run examples/text-smoke.jsonl \
   --revision 7ae557604adf67be50417f59c2c2f167def9a775 \
   --base-url http://127.0.0.1:18000/v1 --concurrency 2 --collect-metrics
 ```
+
+Serving scripts bind to loopback and disable browser CORS origins. They only check seven known version snapshots; an unmatched version is not a security certification.
 
 The revision on HTTP runs is a declared experimental setting, not independent proof of the remote server's weights. No API key is needed for the supplied loopback server. If another authorized endpoint requires one, set `MODELBENCH_API_KEY` in the worker environment; credentials are never part of stored configuration or Ray task arguments.
 
@@ -128,6 +134,8 @@ Each task gets a fresh temporary directory. Only read_file/list_files/write_file
 ```sh
 python -m pytest -q
 ```
+
+Current security regression: Windows 308 passed / 6 skipped; Linux 314 passed, with 88 subtests passed in each environment. Linux used CPU-only tiny models; no vulnerable GPU server was restarted.
 
 See [the verification record](docs/ModelBench_验证记录.md) for the exact tested environments and remaining gaps. The inactive [GitHub Actions template](ci/github-actions.example.yml) defines Windows/Linux jobs on Python 3.11/3.12 with the lightweight dependency set; copy it into `.github/workflows/` using an account with workflow permissions to enable CI. Remote CI has not run for this delivery. The tiny Transformers test skips when optional torch is absent.
 

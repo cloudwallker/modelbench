@@ -9,9 +9,14 @@ from pathlib import Path
 import tempfile
 from .telemetry import metric_delta
 
+MAX_MEASURED_TOKEN_COUNT = 2 ** 31 - 1
+
 
 def _finite_nonnegative(value):
-    return type(value) in (int, float) and math.isfinite(value) and value >= 0
+    try:
+        return type(value) in (int, float) and value >= 0 and math.isfinite(value)
+    except OverflowError:
+        return False
 
 
 def _quantile(values, fraction):
@@ -32,7 +37,9 @@ def _timing(generations, name):
 
 
 def _tokens(generations, name):
-    values = [g.get(name) for g in generations if type(g.get(name)) is int and g[name] >= 0]
+    # Apply the backend measurement contract to old persisted results as well.
+    values = [g.get(name) for g in generations
+              if type(g.get(name)) is int and 0 <= g[name] <= MAX_MEASURED_TOKEN_COUNT]
     complete = bool(generations) and len(values) == len(generations)
     return {"total": sum(values) if complete else None,
             "known_total": sum(values) if values else None,
@@ -118,10 +125,16 @@ def _throughput(run, total, succeeded, errors, output_tokens):
             reasons.append("本次执行尝试未覆盖完整冻结数据集")
     if output_tokens is None:
         reasons.append("输出 token 用量缺失，不能估算总量")
+    throughput = None
+    if not reasons:
+        throughput = output_tokens / walltime
+        if not _finite_nonnegative(throughput):
+            throughput = None
+            reasons.append("吞吐计算超出有限数值范围")
     return {
         "attempts": attempts,
         "overall_walltime_s": walltime,
-        "overall_throughput_tokens_per_s": output_tokens / walltime if not reasons else None,
+        "overall_throughput_tokens_per_s": throughput,
         "throughput_unavailable_reason": "；".join(reasons) + "。" if reasons else None,
         "throughput_scope": "end_to_end_single_attempt_including_initialization_scheduling_and_persistence",
         "throughput_scope_note": "端到端整轮吞吐，包含本次后端初始化、模型加载、调度与结果持久化开销，非稳态服务吞吐。不同后端的加载位置和开销不同：Transformers 包含本机模型加载，HTTP 包含客户端初始化与远端请求，不包含请求前已经完成的远端服务模型加载。",

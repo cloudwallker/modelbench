@@ -12,6 +12,10 @@
 
 *由实际 fixture 链路生成：四题中三题正确，另设一题错误答案验证评分；不代表模型评测成绩。*
 
+## 安全状态
+
+0.2.1 已修复四类输入处理缺陷；基础环境升级 pip 后未命中已知依赖漏洞。**历史 GPU 环境仍有七个包命中漏洞公告，不可作为新部署基线。** 所附服务脚本默认拦截已审计的风险版本。残余风险、验证结果和复查步骤见 [安全检查](docs/ModelBench_安全检查.md)。
+
 ## 当前能力
 
 - 严格 JSONL、唯一题号、数据摘要与不可变输入快照。
@@ -33,6 +37,7 @@
 python -m venv .venv
 # Windows：.venv\Scripts\activate
 # Linux/macOS：source .venv/bin/activate
+python -m pip install --upgrade pip
 python -m pip install -e ".[test]"
 python -m modelbench doctor
 python -m modelbench run examples/fixture.jsonl
@@ -51,12 +56,11 @@ fixture 只回显 `Echo: ` 后的文本，不读取标准答案。退出码 2 �
 
 ## 真实推理
 
-建议单独创建 Linux/WSL 环境，安装 [GPU 固定依赖](requirements-gpu-linux.txt) 后再安装本项目。基础安装不会下载模型、PyTorch、vLLM 或 Ray。
+[GPU 依赖快照](requirements-gpu-linux.txt) 只记录此前真实实验使用的历史版本，现已发现已知漏洞，不再推荐安装。以下命令以另行审计并完成兼容验证的 GPU 环境为前提；安全版本迁移尚未完成。基础安装不会下载模型、PyTorch、vLLM 或 Ray。
 
 WSL 的虚拟环境和包缓存建议放在 Linux 用户目录，避免 Windows 挂载盘的小文件开销；不要把需要保留的环境放在 `/tmp`。例如环境目录可用 `~/.local/share/modelbench/venv`，源码仍可保留在当前项目目录。
 
 ```sh
-python -m pip install -r requirements-gpu-linux.txt
 python -m pip install -e ".[test]"
 python -m modelbench run examples/text-smoke.jsonl \
   --backend transformers --model Qwen/Qwen2.5-0.5B-Instruct \
@@ -66,7 +70,7 @@ python -m modelbench run examples/text-smoke.jsonl \
 
 PyTorch 基线显式处理分词、attention mask、设备、eval/inference_mode、GPU 同步和显存；有聊天模板时按模板准备输入。添加 `--batch-size 4` 可单次补齐分词、单次模型生成，超长样本单独失败。每条样本延迟是等待整批的耗时，不除以批大小；报告另列去重后的批次耗时。请求延迟不含模型加载，整轮墙钟包含加载。生成超时在 token 间协作停止，不能当作强制终止 GPU 的硬期限。
 
-运行已下载模型的 vLLM 服务：
+在独立完成依赖审计和兼容验证的环境中运行 vLLM 服务（脚本会拒绝已审计的历史风险版本）：
 
 ```sh
 sh scripts/serve_vllm.sh /path/to/downloaded/model Qwen/Qwen2.5-0.5B-Instruct
@@ -75,6 +79,8 @@ python -m modelbench run examples/text-smoke.jsonl \
   --revision 7ae557604adf67be50417f59c2c2f167def9a775 \
   --base-url http://127.0.0.1:18000/v1 --concurrency 2 --collect-metrics
 ```
+
+服务脚本绑定回环地址并设置空 CORS origins。启动保护只核对七个已知版本快照，未命中不代表其它版本安全。
 
 HTTP 的 revision 是实验声明，不能独立证明远端实际权重。所附回环服务不需要密钥；其他已授权端点需要认证时，从 Worker 环境变量 `MODELBENCH_API_KEY` 读取，配置、结果和 Ray 任务参数不保存密钥。
 
@@ -128,6 +134,8 @@ python -m modelbench agent-eval examples/agent-live.json --mode live --paicli-ro
 ```sh
 python -m pytest -q
 ```
+
+本轮安全回归：Windows 308 通过、6 跳过；Linux 314 通过，两边各 88 个子测试通过。Linux 只运行 CPU 微型模型，未重启有已知风险的 GPU 服务。
 
 实际环境和结果见 [验证记录](docs/ModelBench_验证记录.md)。[GitHub Actions 模板](ci/github-actions.example.yml) 定义 Windows/Linux、Python 3.11/3.12 的测试矩阵；需由具备 workflow 权限的账户复制到 `.github/workflows/` 后启用，本次未运行远端 CI。基础环境没有 torch 时明确跳过微型 Transformers 测试，不能当作 GPU 验证。
 

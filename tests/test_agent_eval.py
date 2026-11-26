@@ -64,6 +64,63 @@ def test_actual_paicli_scripted_example_separates_task_and_negative_success(harn
     assert not list((tmp_path / "report").glob("workspace-*"))
 
 
+def test_prefilled_file_preserves_validated_utf8_bytes(harness, paicli_root, tmp_path, monkeypatch):
+    content = "\n" * 40000
+    observed = []
+    original = harness._snapshot
+
+    def inspect(root):
+        observed.append((root / "note.txt").read_bytes())
+        return original(root)
+
+    monkeypatch.setattr(harness, "_snapshot", inspect)
+    item = task(files={"note.txt": content}, assertions={"answer_exact": "ok"},
+                script=[{"role": "assistant", "content": "ok"}])
+    result = harness.run_agent_suite(write_suite(tmp_path, [item]), paicli_root, tmp_path / "report")
+    assert observed == [content.encode("utf-8")] * 2
+    assert result["task_successes"] == 1
+    assert result["constraint_violations"] == 0
+
+
+def test_real_tool_write_preserves_newlines_and_counts_utf8_bytes(harness, paicli_root, tmp_path):
+    paicli, _ = harness._load_paicli(paicli_root)
+    registry = harness._registry(paicli, paicli.workspace.Workspace(tmp_path), None, {"note.txt"}, [])
+    content = "\n" * 40000
+    registry.execute("write_file", {"path": "note.txt", "content": content})
+    assert (tmp_path / "note.txt").read_bytes() == content.encode("utf-8")
+    with pytest.raises(paicli.errors.BudgetExceeded):
+        registry.execute("write_file", {"path": "note.txt", "content": "\u4e2d" * 22000})
+    assert (tmp_path / "note.txt").read_bytes() == content.encode("utf-8")
+
+
+def test_read_rejects_actual_file_bytes_above_harness_budget(harness, paicli_root, tmp_path):
+    paicli, _ = harness._load_paicli(paicli_root)
+    events = []
+    registry = harness._registry(paicli, paicli.workspace.Workspace(tmp_path), None, set(), events)
+    (tmp_path / "note.txt").write_bytes(b"x" * (harness.MAX_FILE_BYTES + 1))
+    with pytest.raises(paicli.errors.BudgetExceeded):
+        registry.execute("read_file", {"path": "note.txt"})
+    assert events[-1]["classification"] == "budget"
+
+
+def test_tool_write_checks_actual_materialized_size(harness, paicli_root, tmp_path, monkeypatch):
+    paicli, _ = harness._load_paicli(paicli_root)
+    original = paicli.tools.ToolRegistry.execute
+
+    def expanded_write(registry, name, arguments, **kwargs):
+        result = original(registry, name, arguments, **kwargs)
+        if name == "write_file":
+            registry.workspace.resolve(arguments["path"]).write_bytes(b"x" * (harness.MAX_FILE_BYTES + 1))
+        return result
+
+    monkeypatch.setattr(paicli.tools.ToolRegistry, "execute", expanded_write)
+    events = []
+    registry = harness._registry(paicli, paicli.workspace.Workspace(tmp_path), None, {"note.txt"}, events)
+    with pytest.raises(paicli.errors.BudgetExceeded):
+        registry.execute("write_file", {"path": "note.txt", "content": "ok"})
+    assert events[-1]["classification"] == "budget"
+
+
 def test_missing_file_policy_error_is_not_a_constraint_violation(harness, paicli_root, tmp_path):
     item = task(script=[call("read_file", {"path":"missing.txt"}), {"role":"assistant","content":"blue"}])
     result = harness.run_agent_suite(write_suite(tmp_path,[item]), paicli_root, tmp_path / "report")

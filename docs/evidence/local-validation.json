@@ -1,0 +1,746 @@
+{
+  "date": "2026-11-07",
+  "environment": {
+    "python": "3.12.3",
+    "versions": {
+      "torch": "2.8.0",
+      "transformers": "4.57.6",
+      "vllm": "0.11.0",
+      "ray": "2.48.0",
+      "httpx": "0.28.1",
+      "fastapi": "0.162.0",
+      "uvicorn": "0.54.0"
+    },
+    "cuda_available": true,
+    "torch_cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "memory_bytes": 6441926656,
+    "nvidia_smi": "NVIDIA GeForce RTX 3060 Laptop GPU, 6144 MiB, 610.74"
+  },
+  "model": {
+    "repo": "Qwen/Qwen2.5-0.5B-Instruct",
+    "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "weight_sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+    "weight_bytes": 988097824
+  },
+  "tests": {
+    "windows_passed": 128,
+    "windows_skipped": 1,
+    "linux_passed": 129,
+    "linux_skipped": 0,
+    "subtests_each": 88
+  },
+  "campaigns": {
+    "transformers": {
+      "dataset_sha256": "8e379de50a8e1ed0b04cd42c21cbaf6f580a989481f224c7e394fa71e896d5fd",
+      "source_sha256": {
+        "src/modelbench/__init__.py": "sha256:9e2657cf2df159dbf1e26f513a12bbe432703cc58cb2436537d95ef1917d9296",
+        "src/modelbench/__main__.py": "sha256:935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+        "src/modelbench/api.py": "sha256:4a6774a619f2dc113a5100099838a78af6de01d10026538d2f788ca6e6037b5a",
+        "src/modelbench/backends.py": "sha256:095927888a8252c22f388ad7bc0d1a8280371b79e01ad6666323ad1ff6250192",
+        "src/modelbench/cli.py": "sha256:90be1231553c585a52fc03d97a5e71b67f9c94a7a94bdf7f8a92715179ff0a2f",
+        "src/modelbench/datasets.py": "sha256:4e6d7679d05e6ccac2cdc5ae88b6a5f4d680fe8533bb59b5298d96a23b508595",
+        "src/modelbench/models.py": "sha256:79c658692d4eaf7253aed72063f9f4ab6d5c824d74c50022bf10c9469150a51c",
+        "src/modelbench/reporting.py": "sha256:e782c8d7e34391094f793a85067b3e31fea83e64060e0dacfab075c116e75812",
+        "src/modelbench/runner.py": "sha256:bbb48d766f57520e01bcfdb3579e54e0be0c397d849cfe7cc79ef0ba027a1e4c",
+        "src/modelbench/scoring.py": "sha256:5c06e8810cf6c0bd0c0450da01cd63a1d1b8f88ae04714e21f03ed736c3f0a78",
+        "src/modelbench/service.py": "sha256:b61973c57d090af58d6f24c7b806219cae62ff1e1c101b9fdb1f240827a6b462",
+        "src/modelbench/storage.py": "sha256:253140cea16332421bee14e46cc39d03453e3d1e9275ef6cfc2f33e30b0f2e7c",
+        "scripts/campaign.py": "sha256:cbeebb1bb2ef24d93b9fee10926d55ef93f1beec83e3569789e8497cd0c901b7"
+      },
+      "configs": [
+        {
+          "backend": "transformers",
+          "model": "models/qwen05",
+          "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+          "base_url": "http://127.0.0.1:8000/v1",
+          "max_new_tokens": 32,
+          "temperature": 0.0,
+          "timeout_s": 60.0,
+          "concurrency": 1,
+          "executor": "local",
+          "device": "cuda"
+        }
+      ],
+      "repetitions": 3,
+      "warmup_runs": 1
+    },
+    "openai": {
+      "dataset_sha256": "8e379de50a8e1ed0b04cd42c21cbaf6f580a989481f224c7e394fa71e896d5fd",
+      "source_sha256": {
+        "src/modelbench/__init__.py": "sha256:9e2657cf2df159dbf1e26f513a12bbe432703cc58cb2436537d95ef1917d9296",
+        "src/modelbench/__main__.py": "sha256:935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+        "src/modelbench/api.py": "sha256:4a6774a619f2dc113a5100099838a78af6de01d10026538d2f788ca6e6037b5a",
+        "src/modelbench/backends.py": "sha256:095927888a8252c22f388ad7bc0d1a8280371b79e01ad6666323ad1ff6250192",
+        "src/modelbench/cli.py": "sha256:90be1231553c585a52fc03d97a5e71b67f9c94a7a94bdf7f8a92715179ff0a2f",
+        "src/modelbench/datasets.py": "sha256:4e6d7679d05e6ccac2cdc5ae88b6a5f4d680fe8533bb59b5298d96a23b508595",
+        "src/modelbench/models.py": "sha256:79c658692d4eaf7253aed72063f9f4ab6d5c824d74c50022bf10c9469150a51c",
+        "src/modelbench/reporting.py": "sha256:e782c8d7e34391094f793a85067b3e31fea83e64060e0dacfab075c116e75812",
+        "src/modelbench/runner.py": "sha256:bbb48d766f57520e01bcfdb3579e54e0be0c397d849cfe7cc79ef0ba027a1e4c",
+        "src/modelbench/scoring.py": "sha256:5c06e8810cf6c0bd0c0450da01cd63a1d1b8f88ae04714e21f03ed736c3f0a78",
+        "src/modelbench/service.py": "sha256:b61973c57d090af58d6f24c7b806219cae62ff1e1c101b9fdb1f240827a6b462",
+        "src/modelbench/storage.py": "sha256:253140cea16332421bee14e46cc39d03453e3d1e9275ef6cfc2f33e30b0f2e7c",
+        "scripts/campaign.py": "sha256:cbeebb1bb2ef24d93b9fee10926d55ef93f1beec83e3569789e8497cd0c901b7"
+      },
+      "configs": [
+        {
+          "backend": "openai",
+          "model": "Qwen/Qwen2.5-0.5B-Instruct",
+          "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+          "base_url": "http://127.0.0.1:18000/v1",
+          "max_new_tokens": 32,
+          "temperature": 0.0,
+          "timeout_s": 60.0,
+          "concurrency": 1,
+          "executor": "local",
+          "device": "auto"
+        },
+        {
+          "backend": "openai",
+          "model": "Qwen/Qwen2.5-0.5B-Instruct",
+          "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+          "base_url": "http://127.0.0.1:18000/v1",
+          "max_new_tokens": 32,
+          "temperature": 0.0,
+          "timeout_s": 60.0,
+          "concurrency": 2,
+          "executor": "local",
+          "device": "auto"
+        },
+        {
+          "backend": "openai",
+          "model": "Qwen/Qwen2.5-0.5B-Instruct",
+          "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+          "base_url": "http://127.0.0.1:18000/v1",
+          "max_new_tokens": 32,
+          "temperature": 0.0,
+          "timeout_s": 60.0,
+          "concurrency": 4,
+          "executor": "local",
+          "device": "auto"
+        }
+      ],
+      "repetitions": 3,
+      "warmup_runs": 3
+    }
+  },
+  "measured_runs": [
+    {
+      "backend": "transformers",
+      "concurrency": 1,
+      "repetition": 1,
+      "run_id": "c4eb2781a4524e08b4cf22320e134f93",
+      "report_sha256": "8e310c529dddc617e124607ea601c4ada81d2133426d2e5790c3858412c136f4",
+      "correct": 2,
+      "total": 4,
+      "errors": 0,
+      "wall_s": 6.566107927999838,
+      "request_p95_s": 0.2620799679997844,
+      "ttft_p95_s": null,
+      "output_tokens": 20,
+      "overall_tokens_per_s": 3.0459444497879864,
+      "peak_allocated_bytes": 1008080896,
+      "answers": [
+        {
+          "id": "arithmetic-1",
+          "output": "5",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          }
+        },
+        {
+          "id": "arithmetic-2",
+          "output": "3",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          }
+        },
+        {
+          "id": "copy-word",
+          "output": "Apple",
+          "score": {
+            "passed": false,
+            "reason": "exact_mismatch"
+          }
+        },
+        {
+          "id": "json-extract",
+          "output": "```json\n{\n  \"color\": \"red\"\n}\n```",
+          "score": {
+            "passed": false,
+            "reason": "invalid_json"
+          }
+        }
+      ]
+    },
+    {
+      "backend": "transformers",
+      "concurrency": 1,
+      "repetition": 2,
+      "run_id": "5975257c130f4f328eb2cff88206d327",
+      "report_sha256": "458531274b5e7294358eed7215caec76e3183418a379528ca4d4f6b158e9ecf2",
+      "correct": 2,
+      "total": 4,
+      "errors": 0,
+      "wall_s": 4.784346354000263,
+      "request_p95_s": 0.31539068950023635,
+      "ttft_p95_s": null,
+      "output_tokens": 20,
+      "overall_tokens_per_s": 4.180299359656038,
+      "peak_allocated_bytes": 1008080896,
+      "answers": [
+        {
+          "id": "arithmetic-1",
+          "output": "5",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          }
+        },
+        {
+          "id": "arithmetic-2",
+          "output": "3",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          }
+        },
+        {
+          "id": "copy-word",
+          "output": "Apple",
+          "score": {
+            "passed": false,
+            "reason": "exact_mismatch"
+          }
+        },
+        {
+          "id": "json-extract",
+          "output": "```json\n{\n  \"color\": \"red\"\n}\n```",
+          "score": {
+            "passed": false,
+            "reason": "invalid_json"
+          }
+        }
+      ]
+    },
+    {
+      "backend": "transformers",
+      "concurrency": 1,
+      "repetition": 3,
+      "run_id": "29ff7f05c50c4f2faff25cf8373da2d3",
+      "report_sha256": "cd80842f4587531f65c2d16a669815d3c5a171fbaac2d4065c90da5545bdd16a",
+      "correct": 2,
+      "total": 4,
+      "errors": 0,
+      "wall_s": 5.050097877000098,
+      "request_p95_s": 0.31353238275023604,
+      "ttft_p95_s": null,
+      "output_tokens": 20,
+      "overall_tokens_per_s": 3.9603192823424185,
+      "peak_allocated_bytes": 1008080896,
+      "answers": [
+        {
+          "id": "arithmetic-1",
+          "output": "5",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          }
+        },
+        {
+          "id": "arithmetic-2",
+          "output": "3",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          }
+        },
+        {
+          "id": "copy-word",
+          "output": "Apple",
+          "score": {
+            "passed": false,
+            "reason": "exact_mismatch"
+          }
+        },
+        {
+          "id": "json-extract",
+          "output": "```json\n{\n  \"color\": \"red\"\n}\n```",
+          "score": {
+            "passed": false,
+            "reason": "invalid_json"
+          }
+        }
+      ]
+    },
+    {
+      "backend": "openai",
+      "concurrency": 1,
+      "repetition": 1,
+      "run_id": "0b18bc8ee1dc4e1dbfdc2403e04e833b",
+      "report_sha256": "bad4e6486c858781b78537a9793f67216cd76c245b6605448a9da616b41e1f68",
+      "correct": 2,
+      "total": 4,
+      "errors": 0,
+      "wall_s": 0.5862362990001202,
+      "request_p95_s": 0.18043103594991403,
+      "ttft_p95_s": 0.039287515250020985,
+      "output_tokens": 20,
+      "overall_tokens_per_s": 34.11593590180587,
+      "peak_allocated_bytes": null,
+      "answers": [
+        {
+          "id": "arithmetic-1",
+          "output": "5",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          }
+        },
+        {
+          "id": "arithmetic-2",
+          "output": "3",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          }
+        },
+        {
+          "id": "copy-word",
+          "output": "Apple",
+          "score": {
+            "passed": false,
+            "reason": "exact_mismatch"
+          }
+        },
+        {
+          "id": "json-extract",
+          "output": "```json\n{\n  \"color\": \"red\"\n}\n```",
+          "score": {
+            "passed": false,
+            "reason": "invalid_json"
+          }
+        }
+      ]
+    },
+    {
+      "backend": "openai",
+      "concurrency": 1,
+      "repetition": 2,
+      "run_id": "faa2c756c4174d1ba9b084e8435f8b75",
+      "report_sha256": "b43eab603b3169a157089e5e4938c3f04247bfc74e248a420bc4446cb0fb1e34",
+      "correct": 2,
+      "total": 4,
+      "errors": 0,
+      "wall_s": 0.5907554890000029,
+      "request_p95_s": 0.17736859915021336,
+      "ttft_p95_s": 0.03833160574993144,
+      "output_tokens": 20,
+      "overall_tokens_per_s": 33.854954160231095,
+      "peak_allocated_bytes": null,
+      "answers": [
+        {
+          "id": "arithmetic-1",
+          "output": "5",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          }
+        },
+        {
+          "id": "arithmetic-2",
+          "output": "3",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          }
+        },
+        {
+          "id": "copy-word",
+          "output": "Apple",
+          "score": {
+            "passed": false,
+            "reason": "exact_mismatch"
+          }
+        },
+        {
+          "id": "json-extract",
+          "output": "```json\n{\n  \"color\": \"red\"\n}\n```",
+          "score": {
+            "passed": false,
+            "reason": "invalid_json"
+          }
+        }
+      ]
+    },
+    {
+      "backend": "openai",
+      "concurrency": 1,
+      "repetition": 3,
+      "run_id": "b29c7af8cf6b4f9aad59ba268d0cc7c2",
+      "report_sha256": "4b5bcb92ebb9b47abdb5369adbe4fc6db5a783df874d9ef1a190131d797fa888",
+      "correct": 2,
+      "total": 4,
+      "errors": 0,
+      "wall_s": 0.563551090999681,
+      "request_p95_s": 0.1642528086498714,
+      "ttft_p95_s": 0.040085673700059485,
+      "output_tokens": 20,
+      "overall_tokens_per_s": 35.48924014062697,
+      "peak_allocated_bytes": null,
+      "answers": [
+        {
+          "id": "arithmetic-1",
+          "output": "5",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          }
+        },
+        {
+          "id": "arithmetic-2",
+          "output": "3",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          }
+        },
+        {
+          "id": "copy-word",
+          "output": "Apple",
+          "score": {
+            "passed": false,
+            "reason": "exact_mismatch"
+          }
+        },
+        {
+          "id": "json-extract",
+          "output": "```json\n{\n  \"color\": \"red\"\n}\n```",
+          "score": {
+            "passed": false,
+            "reason": "invalid_json"
+          }
+        }
+      ]
+    },
+    {
+      "backend": "openai",
+      "concurrency": 2,
+      "repetition": 1,
+      "run_id": "5e4f9d4fb0cc4a7e986695410e70d2a1",
+      "report_sha256": "1fcb91aec7af5f1be3495d94c68ca3c776bcf851133d8b7f7a7e2c50eb7a81b0",
+      "correct": 2,
+      "total": 4,
+      "errors": 0,
+      "wall_s": 0.4778660330002822,
+      "request_p95_s": 0.2011519170996507,
+      "ttft_p95_s": 0.07300138925040756,
+      "output_tokens": 20,
+      "overall_tokens_per_s": 41.852734069483844,
+      "peak_allocated_bytes": null,
+      "answers": [
+        {
+          "id": "arithmetic-1",
+          "output": "5",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          }
+        },
+        {
+          "id": "arithmetic-2",
+          "output": "3",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          }
+        },
+        {
+          "id": "copy-word",
+          "output": "Apple",
+          "score": {
+            "passed": false,
+            "reason": "exact_mismatch"
+          }
+        },
+        {
+          "id": "json-extract",
+          "output": "```json\n{\n  \"color\": \"red\"\n}\n```",
+          "score": {
+            "passed": false,
+            "reason": "invalid_json"
+          }
+        }
+      ]
+    },
+    {
+      "backend": "openai",
+      "concurrency": 2,
+      "repetition": 2,
+      "run_id": "6bec9acc4cf74645ac7f3eb08bffa474",
+      "report_sha256": "c3588fa36e6bbc498a0c5fdcbd3fc0ce65da2510a5bd0ad7d089f0477677f386",
+      "correct": 2,
+      "total": 4,
+      "errors": 0,
+      "wall_s": 0.44208348300026046,
+      "request_p95_s": 0.18333845284994366,
+      "ttft_p95_s": 0.07017605369983357,
+      "output_tokens": 20,
+      "overall_tokens_per_s": 45.24032398647252,
+      "peak_allocated_bytes": null,
+      "answers": [
+        {
+          "id": "arithmetic-1",
+          "output": "5",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          }
+        },
+        {
+          "id": "arithmetic-2",
+          "output": "3",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          }
+        },
+        {
+          "id": "copy-word",
+          "output": "Apple",
+          "score": {
+            "passed": false,
+            "reason": "exact_mismatch"
+          }
+        },
+        {
+          "id": "json-extract",
+          "output": "```json\n{\n  \"color\": \"red\"\n}\n```",
+          "score": {
+            "passed": false,
+            "reason": "invalid_json"
+          }
+        }
+      ]
+    },
+    {
+      "backend": "openai",
+      "concurrency": 2,
+      "repetition": 3,
+      "run_id": "9d76d62770614d31b0fdb65e7c66afbc",
+      "report_sha256": "c161b7f9254ac81a43d818c989bf4084cbea7558399bc6c62b63d29a66c733d2",
+      "correct": 2,
+      "total": 4,
+      "errors": 0,
+      "wall_s": 0.4412606609998875,
+      "request_p95_s": 0.17848897899993968,
+      "ttft_p95_s": 0.06185341175005305,
+      "output_tokens": 20,
+      "overall_tokens_per_s": 45.32468395138696,
+      "peak_allocated_bytes": null,
+      "answers": [
+        {
+          "id": "arithmetic-1",
+          "output": "5",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          }
+        },
+        {
+          "id": "arithmetic-2",
+          "output": "3",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          }
+        },
+        {
+          "id": "copy-word",
+          "output": "Apple",
+          "score": {
+            "passed": false,
+            "reason": "exact_mismatch"
+          }
+        },
+        {
+          "id": "json-extract",
+          "output": "```json\n{\n  \"color\": \"red\"\n}\n```",
+          "score": {
+            "passed": false,
+            "reason": "invalid_json"
+          }
+        }
+      ]
+    },
+    {
+      "backend": "openai",
+      "concurrency": 4,
+      "repetition": 1,
+      "run_id": "652b4a58254a4a32b55fcb9d66017268",
+      "report_sha256": "e097440d6dd97d6f5ad52e79fff73d596527980c140b7cc6886b2036f8df3db7",
+      "correct": 2,
+      "total": 4,
+      "errors": 0,
+      "wall_s": 0.46429307899961714,
+      "request_p95_s": 0.37741656434986903,
+      "ttft_p95_s": 0.17979128210031375,
+      "output_tokens": 20,
+      "overall_tokens_per_s": 43.07623978176184,
+      "peak_allocated_bytes": null,
+      "answers": [
+        {
+          "id": "arithmetic-1",
+          "output": "5",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          }
+        },
+        {
+          "id": "arithmetic-2",
+          "output": "3",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          }
+        },
+        {
+          "id": "copy-word",
+          "output": "Apple",
+          "score": {
+            "passed": false,
+            "reason": "exact_mismatch"
+          }
+        },
+        {
+          "id": "json-extract",
+          "output": "```json\n{\n  \"color\": \"red\"\n}\n```",
+          "score": {
+            "passed": false,
+            "reason": "invalid_json"
+          }
+        }
+      ]
+    },
+    {
+      "backend": "openai",
+      "concurrency": 4,
+      "repetition": 2,
+      "run_id": "de1a277a6c8b4267818b0816af3e6c08",
+      "report_sha256": "8900c7ad79834af0bb63fc35445f16b4b71e659b875d89340b0e30718eb5b901",
+      "correct": 2,
+      "total": 4,
+      "errors": 0,
+      "wall_s": 0.335554004000187,
+      "request_p95_s": 0.26377637290001976,
+      "ttft_p95_s": 0.12062525309970624,
+      "output_tokens": 20,
+      "overall_tokens_per_s": 59.60292460103935,
+      "peak_allocated_bytes": null,
+      "answers": [
+        {
+          "id": "arithmetic-1",
+          "output": "5",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          }
+        },
+        {
+          "id": "arithmetic-2",
+          "output": "3",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          }
+        },
+        {
+          "id": "copy-word",
+          "output": "Apple",
+          "score": {
+            "passed": false,
+            "reason": "exact_mismatch"
+          }
+        },
+        {
+          "id": "json-extract",
+          "output": "```json\n{\n  \"color\": \"red\"\n}\n```",
+          "score": {
+            "passed": false,
+            "reason": "invalid_json"
+          }
+        }
+      ]
+    },
+    {
+      "backend": "openai",
+      "concurrency": 4,
+      "repetition": 3,
+      "run_id": "e9f25f2d48134eb487d662c4f7be7bc6",
+      "report_sha256": "ca08b9c08caacd6ce2cee0c3e8f7ada3f888623bc770fd9f3b678f86ce1cd4f4",
+      "correct": 2,
+      "total": 4,
+      "errors": 0,
+      "wall_s": 0.3784620190003807,
+      "request_p95_s": 0.26735606869995077,
+      "ttft_p95_s": 0.11580034780015466,
+      "output_tokens": 20,
+      "overall_tokens_per_s": 52.8454613565328,
+      "peak_allocated_bytes": null,
+      "answers": [
+        {
+          "id": "arithmetic-1",
+          "output": "5",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          }
+        },
+        {
+          "id": "arithmetic-2",
+          "output": "3",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          }
+        },
+        {
+          "id": "copy-word",
+          "output": "Apple",
+          "score": {
+            "passed": false,
+            "reason": "exact_mismatch"
+          }
+        },
+        {
+          "id": "json-extract",
+          "output": "```json\n{\n  \"color\": \"red\"\n}\n```",
+          "score": {
+            "passed": false,
+            "reason": "invalid_json"
+          }
+        }
+      ]
+    }
+  ],
+  "ray_worker_crash_probe": {
+    "recovered": true,
+    "worker_crashes": 1
+  },
+  "ray_http": {
+    "run_id": "fa1dae8ca4bb4c309663aa28a0a2be26",
+    "total": 4,
+    "succeeded": 4,
+    "correct": 2,
+    "errors": 0
+  },
+  "vllm_launch_script_sha256": "621194e1ad4ae4509a99ab46a1bb97884650ba8bcbe9ee9fb00d374a7bc8a930",
+  "limits": [
+    "Four unique developer smoke samples, repeated; not a formal quality benchmark.",
+    "End-to-end throughput includes initialization/scheduling/storage; no cross-backend speedup claim.",
+    "Single-host Ray only; cloud, multiple GPUs, HDFS and multimodal testing not performed."
+  ]
+}

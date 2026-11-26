@@ -1,0 +1,2185 @@
+{
+  "schema_version": 1,
+  "tests": {
+    "Windows": {
+      "passed": 244,
+      "skipped": 2,
+      "subtests_passed": 88
+    },
+    "Linux": {
+      "passed": 246,
+      "skipped": 0,
+      "subtests_passed": 88
+    }
+  },
+  "batch_experiment": {
+    "schema_version": 1,
+    "created_at": "2026-11-06T16:58:48.431537+00:00",
+    "dataset_sha256": "sha256:8e379de50a8e1ed0b04cd42c21cbaf6f580a989481f224c7e394fa71e896d5fd",
+    "configs": [
+      {
+        "backend": "transformers",
+        "model": "models/qwen05",
+        "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "max_new_tokens": 64,
+        "temperature": 0,
+        "timeout_s": 60.0,
+        "concurrency": 1,
+        "executor": "local",
+        "device": "cuda",
+        "batch_size": 1,
+        "shard_size": 1,
+        "cpus_per_task": 1,
+        "task_retries": 1,
+        "inference_retries": 0,
+        "collect_metrics": false
+      },
+      {
+        "backend": "transformers",
+        "model": "models/qwen05",
+        "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "max_new_tokens": 64,
+        "temperature": 0,
+        "timeout_s": 60.0,
+        "concurrency": 1,
+        "executor": "local",
+        "device": "cuda",
+        "batch_size": 2,
+        "shard_size": 1,
+        "cpus_per_task": 1,
+        "task_retries": 1,
+        "inference_retries": 0,
+        "collect_metrics": false
+      },
+      {
+        "backend": "transformers",
+        "model": "models/qwen05",
+        "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+        "base_url": "http://127.0.0.1:8000/v1",
+        "max_new_tokens": 64,
+        "temperature": 0,
+        "timeout_s": 60.0,
+        "concurrency": 1,
+        "executor": "local",
+        "device": "cuda",
+        "batch_size": 4,
+        "shard_size": 1,
+        "cpus_per_task": 1,
+        "task_retries": 1,
+        "inference_retries": 0,
+        "collect_metrics": false
+      }
+    ],
+    "source_sha256": {
+      "__init__.py": "sha256:9e2657cf2df159dbf1e26f513a12bbe432703cc58cb2436537d95ef1917d9296",
+      "__main__.py": "sha256:935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+      "agent_eval.py": "sha256:00b2640f5d6dd90245f42a059766f56a4f6ac845725bad47db00e871a5eb8500",
+      "api.py": "sha256:4a6774a619f2dc113a5100099838a78af6de01d10026538d2f788ca6e6037b5a",
+      "backends.py": "sha256:1f7706c99f66d2a644c47f58a02eb5009bb2fbd5b397a7180e453d744cd35547",
+      "cli.py": "sha256:bf5e19de0bd7c5b809db55211c4bdf88ac6a866a24f358d5ac89711ae5810f63",
+      "datasets.py": "sha256:4e6d7679d05e6ccac2cdc5ae88b6a5f4d680fe8533bb59b5298d96a23b508595",
+      "models.py": "sha256:d0fb2c905e8857feba5e8f42e4a1c8e52a21ca0bcd6dc2c63b7d62044348437a",
+      "reporting.py": "sha256:8be7e5a10b4da5446e45e61549988930b7e697d11a4db99e300563ed11e3ff37",
+      "runner.py": "sha256:9beeeb97abdf5b1b5951dd699e3ae944c276d64e62044b3d7465c999ed8ae8be",
+      "scoring.py": "sha256:5c06e8810cf6c0bd0c0450da01cd63a1d1b8f88ae04714e21f03ed736c3f0a78",
+      "service.py": "sha256:5a0bbeb249a12891d0fe4a746b8c51a0bb307d00102eb859d7d8ea03cd87372b",
+      "storage.py": "sha256:fb5d1ca9bd032d997a2ce27d79b20fbd17ce1396f46df985848a9bf9ef405801",
+      "telemetry.py": "sha256:f3ada52e43312c754f2ecead32be358cd58a24b2fd4598271843d2734a40320e"
+    },
+    "script_sha256": "sha256:978ea2415e71c5693037af9c900455391931c31ee8ee22ac851d4b4f97a5e4a7",
+    "python": "3.12.3",
+    "versions": {
+      "torch": "2.8.0",
+      "transformers": "4.57.6",
+      "tokenizers": "0.22.2"
+    },
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+      "total_memory_bytes": 6441926656
+    },
+    "model_config_sha256": {
+      "config.json": "sha256:18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+      "download-manifest.json": "sha256:9ba87207cbd214fd5ca3c89c960b9536e99d1c8949ee7db7ce237861cb9c8557",
+      "generation_config.json": "sha256:e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6",
+      "tokenizer.json": "sha256:c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "tokenizer_config.json": "sha256:5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+      "vocab.json": "sha256:ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    },
+    "model_revision_evidence": "Declared revision for local weights; config hashes are not an independent weight verification.",
+    "scope": "Four-sample smoke experiment, not a formal benchmark. Each run reloads the model; overall wall time includes loading, scheduling and persistence. Batch latency is whole-batch latency, never divided by sample count. No warmup or repetitions unless explicitly requested; do not infer steady-state speedups.",
+    "repetitions": 1,
+    "runs": [
+      {
+        "run_id": "af90edc2b6db411d8181e139ac5f33e3",
+        "batch_size": 1,
+        "repetition": 1,
+        "status": "completed",
+        "errors": 0,
+        "correct": 2,
+        "total": 4,
+        "report": "b1-r1.json",
+        "overall_walltime_s": 18.886066877000005
+      },
+      {
+        "run_id": "e4082938b945460d9825d5bf019afe9e",
+        "batch_size": 2,
+        "repetition": 1,
+        "status": "completed",
+        "errors": 0,
+        "correct": 2,
+        "total": 4,
+        "report": "b2-r1.json",
+        "overall_walltime_s": 9.006468589000008
+      },
+      {
+        "run_id": "a8379100952d4d6881165d965f59b03d",
+        "batch_size": 4,
+        "repetition": 1,
+        "status": "completed",
+        "errors": 0,
+        "correct": 2,
+        "total": 4,
+        "report": "b4-r1.json",
+        "overall_walltime_s": 8.18221716699999
+      }
+    ]
+  },
+  "batch_reports": [
+    {
+      "batch_size": 1,
+      "report_sha256": "sha256:f4a45f1ee9b734c7c900056ed45532c982c741c39f839f11387808a4669613c5",
+      "summary": {
+        "schema_version": 1,
+        "run_id": "af90edc2b6db411d8181e139ac5f33e3",
+        "status": "completed",
+        "created_at": "2026-11-06T16:58:48.985006+00:00",
+        "config": {
+          "backend": "transformers",
+          "base_url": "http://127.0.0.1:8000/v1",
+          "batch_size": 1,
+          "collect_metrics": false,
+          "concurrency": 1,
+          "cpus_per_task": 1,
+          "device": "cuda",
+          "executor": "local",
+          "inference_retries": 0,
+          "max_new_tokens": 64,
+          "model": "models/qwen05",
+          "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+          "shard_size": 1,
+          "task_retries": 1,
+          "temperature": 0,
+          "timeout_s": 60.0
+        },
+        "dataset_sha256": "sha256:8e379de50a8e1ed0b04cd42c21cbaf6f580a989481f224c7e394fa71e896d5fd",
+        "samples": [
+          {
+            "expected": "5",
+            "id": "arithmetic-1",
+            "prompt": "What is 2 + 3? Reply with only the integer, no explanation.",
+            "scorer": "exact"
+          },
+          {
+            "expected": "3",
+            "id": "arithmetic-2",
+            "prompt": "What is 7 - 4? Reply with only the integer, no explanation.",
+            "scorer": "exact"
+          },
+          {
+            "expected": "apple",
+            "id": "copy-word",
+            "prompt": "Repeat exactly this word and nothing else: apple",
+            "scorer": "exact"
+          },
+          {
+            "expected": {
+              "color": "red"
+            },
+            "id": "json-extract",
+            "prompt": "Return a JSON object with exactly one field named color. The color is red. Return only JSON.",
+            "scorer": "json"
+          }
+        ],
+        "model": {
+          "requested": "models/qwen05",
+          "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+          "resolved_revisions": [],
+          "resolved_revision_missing_samples": 4,
+          "reported": [
+            "models/qwen05"
+          ]
+        },
+        "fixture_mode": false,
+        "notice": "规则评分结果；正确率以冻结数据集全部样本为分母，执行失败与待执行均不计正确。",
+        "evaluation_complete": true,
+        "evaluation_blockers": [],
+        "evidence_notice": "记录完整仅表示非 fixture 来源、任务、输出和评分记录齐备且一致，不代表模型可靠性；远端模型身份和服务声明未独立核验。",
+        "total": 4,
+        "completed": 4,
+        "succeeded": 4,
+        "errors": 0,
+        "pending": 0,
+        "correct": 2,
+        "accuracy_all_samples": 0.5,
+        "failure_rate_all_samples": 0.0,
+        "error_codes": {},
+        "metrics_scope": "successful_requests",
+        "latency_s": {
+          "p50": 0.30805493749999613,
+          "p95": 2.801507373200005,
+          "measured_samples": 4,
+          "missing_samples": 0
+        },
+        "ttft_s": {
+          "p50": null,
+          "p95": null,
+          "measured_samples": 0,
+          "missing_samples": 4
+        },
+        "latency_scope": "request",
+        "batch_latency_s": {
+          "p50": null,
+          "p95": null,
+          "measured_samples": 0,
+          "missing_samples": 0
+        },
+        "server_metrics": {
+          "scope": "server_global",
+          "windows": [],
+          "notice": "服务指标覆盖同一服务全部请求；前后差值不能排除其它客户端流量。采集开销不计入评测墙钟。"
+        },
+        "tokens": {
+          "input": {
+            "total": 179,
+            "known_total": 179,
+            "measured_samples": 4,
+            "missing_samples": 0
+          },
+          "output": {
+            "total": 20,
+            "known_total": 20,
+            "measured_samples": 4,
+            "missing_samples": 0
+          }
+        },
+        "attempts": [
+          {
+            "id": 1,
+            "started_at": "2026-11-06T16:58:49.208726+00:00",
+            "elapsed_s": 18.886066877000005,
+            "status": "completed",
+            "initial_pending": 4
+          }
+        ],
+        "overall_walltime_s": 18.886066877000005,
+        "overall_throughput_tokens_per_s": 1.0589817419505474,
+        "throughput_unavailable_reason": null,
+        "throughput_scope": "end_to_end_single_attempt_including_initialization_scheduling_and_persistence",
+        "throughput_scope_note": "端到端整轮吞吐，包含本次后端初始化、模型加载、调度与结果持久化开销，非稳态服务吞吐。不同后端的加载位置和开销不同：Transformers 包含本机模型加载，HTTP 包含客户端初始化与远端请求，不包含请求前已经完成的远端服务模型加载。",
+        "provenance": {
+          "dataset_source": "run.samples (frozen snapshot)",
+          "measurements_source": "persisted result.generation; missing values are not estimated",
+          "quantile_method": "linear interpolation at (n - 1) * quantile",
+          "overall_walltime_source": "run.attempts[].elapsed_s (coordinator perf_counter; includes initialization, scheduling and persistence)",
+          "generation_metadata": [
+            {
+              "sample_id": "arithmetic-1",
+              "metadata": {
+                "device": "cuda",
+                "fixture": false,
+                "peak_memory_bytes": 1007711232,
+                "prompt_format": "chat_template",
+                "requested_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+                "resolved_revision": null,
+                "timeout_mode": "cooperative_per_token",
+                "timing_scope": "tokenization_and_generation"
+              }
+            },
+            {
+              "sample_id": "arithmetic-2",
+              "metadata": {
+                "device": "cuda",
+                "fixture": false,
+                "peak_memory_bytes": 1007711232,
+                "prompt_format": "chat_template",
+                "requested_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+                "resolved_revision": null,
+                "timeout_mode": "cooperative_per_token",
+                "timing_scope": "tokenization_and_generation"
+              }
+            },
+            {
+              "sample_id": "copy-word",
+              "metadata": {
+                "device": "cuda",
+                "fixture": false,
+                "peak_memory_bytes": 1007612928,
+                "prompt_format": "chat_template",
+                "requested_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+                "resolved_revision": null,
+                "timeout_mode": "cooperative_per_token",
+                "timing_scope": "tokenization_and_generation"
+              }
+            },
+            {
+              "sample_id": "json-extract",
+              "metadata": {
+                "device": "cuda",
+                "fixture": false,
+                "peak_memory_bytes": 1007884288,
+                "prompt_format": "chat_template",
+                "requested_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+                "resolved_revision": null,
+                "timeout_mode": "cooperative_per_token",
+                "timing_scope": "tokenization_and_generation"
+              }
+            }
+          ]
+        },
+        "missing_fields": []
+      },
+      "results": [
+        {
+          "error_code": null,
+          "generation": {
+            "elapsed_s": 3.2094218330000075,
+            "input_tokens": 46,
+            "metadata": {
+              "device": "cuda",
+              "fixture": false,
+              "peak_memory_bytes": 1007711232,
+              "prompt_format": "chat_template",
+              "requested_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+              "resolved_revision": null,
+              "timeout_mode": "cooperative_per_token",
+              "timing_scope": "tokenization_and_generation"
+            },
+            "model": "models/qwen05",
+            "output_tokens": 2,
+            "text": "5",
+            "ttft_s": null
+          },
+          "output": "5",
+          "sample_id": "arithmetic-1",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          },
+          "status": "success"
+        },
+        {
+          "error_code": null,
+          "generation": {
+            "elapsed_s": 0.1261177739999937,
+            "input_tokens": 46,
+            "metadata": {
+              "device": "cuda",
+              "fixture": false,
+              "peak_memory_bytes": 1007711232,
+              "prompt_format": "chat_template",
+              "requested_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+              "resolved_revision": null,
+              "timeout_mode": "cooperative_per_token",
+              "timing_scope": "tokenization_and_generation"
+            },
+            "model": "models/qwen05",
+            "output_tokens": 2,
+            "text": "3",
+            "ttft_s": null
+          },
+          "output": "3",
+          "sample_id": "arithmetic-2",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          },
+          "status": "success"
+        },
+        {
+          "error_code": null,
+          "generation": {
+            "elapsed_s": 0.08753785199999697,
+            "input_tokens": 38,
+            "metadata": {
+              "device": "cuda",
+              "fixture": false,
+              "peak_memory_bytes": 1007612928,
+              "prompt_format": "chat_template",
+              "requested_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+              "resolved_revision": null,
+              "timeout_mode": "cooperative_per_token",
+              "timing_scope": "tokenization_and_generation"
+            },
+            "model": "models/qwen05",
+            "output_tokens": 2,
+            "text": "Apple",
+            "ttft_s": null
+          },
+          "output": "Apple",
+          "sample_id": "copy-word",
+          "score": {
+            "passed": false,
+            "reason": "exact_mismatch"
+          },
+          "status": "success"
+        },
+        {
+          "error_code": null,
+          "generation": {
+            "elapsed_s": 0.48999210099999857,
+            "input_tokens": 49,
+            "metadata": {
+              "device": "cuda",
+              "fixture": false,
+              "peak_memory_bytes": 1007884288,
+              "prompt_format": "chat_template",
+              "requested_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+              "resolved_revision": null,
+              "timeout_mode": "cooperative_per_token",
+              "timing_scope": "tokenization_and_generation"
+            },
+            "model": "models/qwen05",
+            "output_tokens": 14,
+            "text": "```json\n{\n  \"color\": \"red\"\n}\n```",
+            "ttft_s": null
+          },
+          "output": "```json\n{\n  \"color\": \"red\"\n}\n```",
+          "sample_id": "json-extract",
+          "score": {
+            "passed": false,
+            "reason": "invalid_json"
+          },
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "batch_size": 2,
+      "report_sha256": "sha256:0ca7cc23d2d50327aa0d734ff7f8284a51128bd575c921e5f2400640ab7a45fe",
+      "summary": {
+        "schema_version": 1,
+        "run_id": "e4082938b945460d9825d5bf019afe9e",
+        "status": "completed",
+        "created_at": "2026-11-06T16:59:08.523991+00:00",
+        "config": {
+          "backend": "transformers",
+          "base_url": "http://127.0.0.1:8000/v1",
+          "batch_size": 2,
+          "collect_metrics": false,
+          "concurrency": 1,
+          "cpus_per_task": 1,
+          "device": "cuda",
+          "executor": "local",
+          "inference_retries": 0,
+          "max_new_tokens": 64,
+          "model": "models/qwen05",
+          "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+          "shard_size": 1,
+          "task_retries": 1,
+          "temperature": 0,
+          "timeout_s": 60.0
+        },
+        "dataset_sha256": "sha256:8e379de50a8e1ed0b04cd42c21cbaf6f580a989481f224c7e394fa71e896d5fd",
+        "samples": [
+          {
+            "expected": "5",
+            "id": "arithmetic-1",
+            "prompt": "What is 2 + 3? Reply with only the integer, no explanation.",
+            "scorer": "exact"
+          },
+          {
+            "expected": "3",
+            "id": "arithmetic-2",
+            "prompt": "What is 7 - 4? Reply with only the integer, no explanation.",
+            "scorer": "exact"
+          },
+          {
+            "expected": "apple",
+            "id": "copy-word",
+            "prompt": "Repeat exactly this word and nothing else: apple",
+            "scorer": "exact"
+          },
+          {
+            "expected": {
+              "color": "red"
+            },
+            "id": "json-extract",
+            "prompt": "Return a JSON object with exactly one field named color. The color is red. Return only JSON.",
+            "scorer": "json"
+          }
+        ],
+        "model": {
+          "requested": "models/qwen05",
+          "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+          "resolved_revisions": [],
+          "resolved_revision_missing_samples": 4,
+          "reported": [
+            "models/qwen05"
+          ]
+        },
+        "fixture_mode": false,
+        "notice": "规则评分结果；正确率以冻结数据集全部样本为分母，执行失败与待执行均不计正确。",
+        "evaluation_complete": true,
+        "evaluation_blockers": [],
+        "evidence_notice": "记录完整仅表示非 fixture 来源、任务、输出和评分记录齐备且一致，不代表模型可靠性；远端模型身份和服务声明未独立核验。",
+        "total": 4,
+        "completed": 4,
+        "succeeded": 4,
+        "errors": 0,
+        "pending": 0,
+        "correct": 2,
+        "accuracy_all_samples": 0.5,
+        "failure_rate_all_samples": 0.0,
+        "error_codes": {},
+        "metrics_scope": "successful_requests",
+        "latency_s": {
+          "p50": 0.6021816645000015,
+          "p95": 0.8878413860000052,
+          "measured_samples": 4,
+          "missing_samples": 0
+        },
+        "ttft_s": {
+          "p50": null,
+          "p95": null,
+          "measured_samples": 0,
+          "missing_samples": 4
+        },
+        "latency_scope": "each_sample_waits_for_whole_batch",
+        "batch_latency_s": {
+          "p50": 0.6021816645000015,
+          "p95": 0.8592754138500048,
+          "measured_samples": 2,
+          "missing_samples": 0
+        },
+        "server_metrics": {
+          "scope": "server_global",
+          "windows": [],
+          "notice": "服务指标覆盖同一服务全部请求；前后差值不能排除其它客户端流量。采集开销不计入评测墙钟。"
+        },
+        "tokens": {
+          "input": {
+            "total": 179,
+            "known_total": 179,
+            "measured_samples": 4,
+            "missing_samples": 0
+          },
+          "output": {
+            "total": 20,
+            "known_total": 20,
+            "measured_samples": 4,
+            "missing_samples": 0
+          }
+        },
+        "attempts": [
+          {
+            "id": 2,
+            "started_at": "2026-11-06T16:59:08.772944+00:00",
+            "elapsed_s": 9.006468589000008,
+            "status": "completed",
+            "initial_pending": 4
+          }
+        ],
+        "overall_walltime_s": 9.006468589000008,
+        "overall_throughput_tokens_per_s": 2.220626186874939,
+        "throughput_unavailable_reason": null,
+        "throughput_scope": "end_to_end_single_attempt_including_initialization_scheduling_and_persistence",
+        "throughput_scope_note": "端到端整轮吞吐，包含本次后端初始化、模型加载、调度与结果持久化开销，非稳态服务吞吐。不同后端的加载位置和开销不同：Transformers 包含本机模型加载，HTTP 包含客户端初始化与远端请求，不包含请求前已经完成的远端服务模型加载。",
+        "provenance": {
+          "dataset_source": "run.samples (frozen snapshot)",
+          "measurements_source": "persisted result.generation; missing values are not estimated",
+          "quantile_method": "linear interpolation at (n - 1) * quantile",
+          "overall_walltime_source": "run.attempts[].elapsed_s (coordinator perf_counter; includes initialization, scheduling and persistence)",
+          "generation_metadata": [
+            {
+              "sample_id": "arithmetic-1",
+              "metadata": {
+                "batch_id": "6887d8b5677f4762810352be43c7ec9e",
+                "batch_latency_s": 0.3165219429999979,
+                "batch_members": [
+                  "arithmetic-1",
+                  "arithmetic-2"
+                ],
+                "batch_padded_input_tokens": 92,
+                "batch_size": 2,
+                "device": "cuda",
+                "fixture": false,
+                "latency_scope": "whole_batch",
+                "padded_input_tokens": 46,
+                "peak_memory_bytes": 1010458112,
+                "prompt_format": "chat_template",
+                "requested_batch_size": 2,
+                "requested_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+                "resolved_revision": null,
+                "timeout_mode": "cooperative_per_token",
+                "timing_scope": "batch_tokenization_and_generation"
+              }
+            },
+            {
+              "sample_id": "arithmetic-2",
+              "metadata": {
+                "batch_id": "6887d8b5677f4762810352be43c7ec9e",
+                "batch_latency_s": 0.3165219429999979,
+                "batch_members": [
+                  "arithmetic-1",
+                  "arithmetic-2"
+                ],
+                "batch_padded_input_tokens": 92,
+                "batch_size": 2,
+                "device": "cuda",
+                "fixture": false,
+                "latency_scope": "whole_batch",
+                "padded_input_tokens": 46,
+                "peak_memory_bytes": 1010458112,
+                "prompt_format": "chat_template",
+                "requested_batch_size": 2,
+                "requested_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+                "resolved_revision": null,
+                "timeout_mode": "cooperative_per_token",
+                "timing_scope": "batch_tokenization_and_generation"
+              }
+            },
+            {
+              "sample_id": "copy-word",
+              "metadata": {
+                "batch_id": "f6601eeb293d4aa7afbbf3d4d380c55b",
+                "batch_latency_s": 0.8878413860000052,
+                "batch_members": [
+                  "copy-word",
+                  "json-extract"
+                ],
+                "batch_padded_input_tokens": 98,
+                "batch_size": 2,
+                "device": "cuda",
+                "fixture": false,
+                "latency_scope": "whole_batch",
+                "padded_input_tokens": 49,
+                "peak_memory_bytes": 1010826752,
+                "prompt_format": "chat_template",
+                "requested_batch_size": 2,
+                "requested_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+                "resolved_revision": null,
+                "timeout_mode": "cooperative_per_token",
+                "timing_scope": "batch_tokenization_and_generation"
+              }
+            },
+            {
+              "sample_id": "json-extract",
+              "metadata": {
+                "batch_id": "f6601eeb293d4aa7afbbf3d4d380c55b",
+                "batch_latency_s": 0.8878413860000052,
+                "batch_members": [
+                  "copy-word",
+                  "json-extract"
+                ],
+                "batch_padded_input_tokens": 98,
+                "batch_size": 2,
+                "device": "cuda",
+                "fixture": false,
+                "latency_scope": "whole_batch",
+                "padded_input_tokens": 49,
+                "peak_memory_bytes": 1010826752,
+                "prompt_format": "chat_template",
+                "requested_batch_size": 2,
+                "requested_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+                "resolved_revision": null,
+                "timeout_mode": "cooperative_per_token",
+                "timing_scope": "batch_tokenization_and_generation"
+              }
+            }
+          ]
+        },
+        "missing_fields": []
+      },
+      "results": [
+        {
+          "error_code": null,
+          "generation": {
+            "elapsed_s": 0.3165219429999979,
+            "input_tokens": 46,
+            "metadata": {
+              "batch_id": "6887d8b5677f4762810352be43c7ec9e",
+              "batch_latency_s": 0.3165219429999979,
+              "batch_members": [
+                "arithmetic-1",
+                "arithmetic-2"
+              ],
+              "batch_padded_input_tokens": 92,
+              "batch_size": 2,
+              "device": "cuda",
+              "fixture": false,
+              "latency_scope": "whole_batch",
+              "padded_input_tokens": 46,
+              "peak_memory_bytes": 1010458112,
+              "prompt_format": "chat_template",
+              "requested_batch_size": 2,
+              "requested_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+              "resolved_revision": null,
+              "timeout_mode": "cooperative_per_token",
+              "timing_scope": "batch_tokenization_and_generation"
+            },
+            "model": "models/qwen05",
+            "output_tokens": 2,
+            "text": "5",
+            "ttft_s": null
+          },
+          "output": "5",
+          "sample_id": "arithmetic-1",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          },
+          "status": "success"
+        },
+        {
+          "error_code": null,
+          "generation": {
+            "elapsed_s": 0.3165219429999979,
+            "input_tokens": 46,
+            "metadata": {
+              "batch_id": "6887d8b5677f4762810352be43c7ec9e",
+              "batch_latency_s": 0.3165219429999979,
+              "batch_members": [
+                "arithmetic-1",
+                "arithmetic-2"
+              ],
+              "batch_padded_input_tokens": 92,
+              "batch_size": 2,
+              "device": "cuda",
+              "fixture": false,
+              "latency_scope": "whole_batch",
+              "padded_input_tokens": 46,
+              "peak_memory_bytes": 1010458112,
+              "prompt_format": "chat_template",
+              "requested_batch_size": 2,
+              "requested_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+              "resolved_revision": null,
+              "timeout_mode": "cooperative_per_token",
+              "timing_scope": "batch_tokenization_and_generation"
+            },
+            "model": "models/qwen05",
+            "output_tokens": 2,
+            "text": "3",
+            "ttft_s": null
+          },
+          "output": "3",
+          "sample_id": "arithmetic-2",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          },
+          "status": "success"
+        },
+        {
+          "error_code": null,
+          "generation": {
+            "elapsed_s": 0.8878413860000052,
+            "input_tokens": 38,
+            "metadata": {
+              "batch_id": "f6601eeb293d4aa7afbbf3d4d380c55b",
+              "batch_latency_s": 0.8878413860000052,
+              "batch_members": [
+                "copy-word",
+                "json-extract"
+              ],
+              "batch_padded_input_tokens": 98,
+              "batch_size": 2,
+              "device": "cuda",
+              "fixture": false,
+              "latency_scope": "whole_batch",
+              "padded_input_tokens": 49,
+              "peak_memory_bytes": 1010826752,
+              "prompt_format": "chat_template",
+              "requested_batch_size": 2,
+              "requested_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+              "resolved_revision": null,
+              "timeout_mode": "cooperative_per_token",
+              "timing_scope": "batch_tokenization_and_generation"
+            },
+            "model": "models/qwen05",
+            "output_tokens": 2,
+            "text": "Apple",
+            "ttft_s": null
+          },
+          "output": "Apple",
+          "sample_id": "copy-word",
+          "score": {
+            "passed": false,
+            "reason": "exact_mismatch"
+          },
+          "status": "success"
+        },
+        {
+          "error_code": null,
+          "generation": {
+            "elapsed_s": 0.8878413860000052,
+            "input_tokens": 49,
+            "metadata": {
+              "batch_id": "f6601eeb293d4aa7afbbf3d4d380c55b",
+              "batch_latency_s": 0.8878413860000052,
+              "batch_members": [
+                "copy-word",
+                "json-extract"
+              ],
+              "batch_padded_input_tokens": 98,
+              "batch_size": 2,
+              "device": "cuda",
+              "fixture": false,
+              "latency_scope": "whole_batch",
+              "padded_input_tokens": 49,
+              "peak_memory_bytes": 1010826752,
+              "prompt_format": "chat_template",
+              "requested_batch_size": 2,
+              "requested_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+              "resolved_revision": null,
+              "timeout_mode": "cooperative_per_token",
+              "timing_scope": "batch_tokenization_and_generation"
+            },
+            "model": "models/qwen05",
+            "output_tokens": 14,
+            "text": "```json\n{\n  \"color\": \"red\"\n}\n```",
+            "ttft_s": null
+          },
+          "output": "```json\n{\n  \"color\": \"red\"\n}\n```",
+          "sample_id": "json-extract",
+          "score": {
+            "passed": false,
+            "reason": "invalid_json"
+          },
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "batch_size": 4,
+      "report_sha256": "sha256:3553fe273e6b08c48aa5bf1406331b29e2b3e52a18fc8730d18b1464cad193df",
+      "summary": {
+        "schema_version": 1,
+        "run_id": "a8379100952d4d6881165d965f59b03d",
+        "status": "completed",
+        "created_at": "2026-11-06T16:59:13.417456+00:00",
+        "config": {
+          "backend": "transformers",
+          "base_url": "http://127.0.0.1:8000/v1",
+          "batch_size": 4,
+          "collect_metrics": false,
+          "concurrency": 1,
+          "cpus_per_task": 1,
+          "device": "cuda",
+          "executor": "local",
+          "inference_retries": 0,
+          "max_new_tokens": 64,
+          "model": "models/qwen05",
+          "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+          "shard_size": 1,
+          "task_retries": 1,
+          "temperature": 0,
+          "timeout_s": 60.0
+        },
+        "dataset_sha256": "sha256:8e379de50a8e1ed0b04cd42c21cbaf6f580a989481f224c7e394fa71e896d5fd",
+        "samples": [
+          {
+            "expected": "5",
+            "id": "arithmetic-1",
+            "prompt": "What is 2 + 3? Reply with only the integer, no explanation.",
+            "scorer": "exact"
+          },
+          {
+            "expected": "3",
+            "id": "arithmetic-2",
+            "prompt": "What is 7 - 4? Reply with only the integer, no explanation.",
+            "scorer": "exact"
+          },
+          {
+            "expected": "apple",
+            "id": "copy-word",
+            "prompt": "Repeat exactly this word and nothing else: apple",
+            "scorer": "exact"
+          },
+          {
+            "expected": {
+              "color": "red"
+            },
+            "id": "json-extract",
+            "prompt": "Return a JSON object with exactly one field named color. The color is red. Return only JSON.",
+            "scorer": "json"
+          }
+        ],
+        "model": {
+          "requested": "models/qwen05",
+          "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+          "resolved_revisions": [],
+          "resolved_revision_missing_samples": 4,
+          "reported": [
+            "models/qwen05"
+          ]
+        },
+        "fixture_mode": false,
+        "notice": "规则评分结果；正确率以冻结数据集全部样本为分母，执行失败与待执行均不计正确。",
+        "evaluation_complete": true,
+        "evaluation_blockers": [],
+        "evidence_notice": "记录完整仅表示非 fixture 来源、任务、输出和评分记录齐备且一致，不代表模型可靠性；远端模型身份和服务声明未独立核验。",
+        "total": 4,
+        "completed": 4,
+        "succeeded": 4,
+        "errors": 0,
+        "pending": 0,
+        "correct": 2,
+        "accuracy_all_samples": 0.5,
+        "failure_rate_all_samples": 0.0,
+        "error_codes": {},
+        "metrics_scope": "successful_requests",
+        "latency_s": {
+          "p50": 0.645911046000009,
+          "p95": 0.645911046000009,
+          "measured_samples": 4,
+          "missing_samples": 0
+        },
+        "ttft_s": {
+          "p50": null,
+          "p95": null,
+          "measured_samples": 0,
+          "missing_samples": 4
+        },
+        "latency_scope": "each_sample_waits_for_whole_batch",
+        "batch_latency_s": {
+          "p50": 0.645911046000009,
+          "p95": 0.645911046000009,
+          "measured_samples": 1,
+          "missing_samples": 0
+        },
+        "server_metrics": {
+          "scope": "server_global",
+          "windows": [],
+          "notice": "服务指标覆盖同一服务全部请求；前后差值不能排除其它客户端流量。采集开销不计入评测墙钟。"
+        },
+        "tokens": {
+          "input": {
+            "total": 179,
+            "known_total": 179,
+            "measured_samples": 4,
+            "missing_samples": 0
+          },
+          "output": {
+            "total": 20,
+            "known_total": 20,
+            "measured_samples": 4,
+            "missing_samples": 0
+          }
+        },
+        "attempts": [
+          {
+            "id": 3,
+            "started_at": "2026-11-06T16:59:13.675892+00:00",
+            "elapsed_s": 8.18221716699999,
+            "status": "completed",
+            "initial_pending": 4
+          }
+        ],
+        "overall_walltime_s": 8.18221716699999,
+        "overall_throughput_tokens_per_s": 2.444325247276833,
+        "throughput_unavailable_reason": null,
+        "throughput_scope": "end_to_end_single_attempt_including_initialization_scheduling_and_persistence",
+        "throughput_scope_note": "端到端整轮吞吐，包含本次后端初始化、模型加载、调度与结果持久化开销，非稳态服务吞吐。不同后端的加载位置和开销不同：Transformers 包含本机模型加载，HTTP 包含客户端初始化与远端请求，不包含请求前已经完成的远端服务模型加载。",
+        "provenance": {
+          "dataset_source": "run.samples (frozen snapshot)",
+          "measurements_source": "persisted result.generation; missing values are not estimated",
+          "quantile_method": "linear interpolation at (n - 1) * quantile",
+          "overall_walltime_source": "run.attempts[].elapsed_s (coordinator perf_counter; includes initialization, scheduling and persistence)",
+          "generation_metadata": [
+            {
+              "sample_id": "arithmetic-1",
+              "metadata": {
+                "batch_id": "d895252e4d3b429c97df1304e21fdf90",
+                "batch_latency_s": 0.645911046000009,
+                "batch_members": [
+                  "arithmetic-1",
+                  "arithmetic-2",
+                  "copy-word",
+                  "json-extract"
+                ],
+                "batch_padded_input_tokens": 196,
+                "batch_size": 4,
+                "device": "cuda",
+                "fixture": false,
+                "latency_scope": "whole_batch",
+                "padded_input_tokens": 49,
+                "peak_memory_bytes": 1016610304,
+                "prompt_format": "chat_template",
+                "requested_batch_size": 4,
+                "requested_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+                "resolved_revision": null,
+                "timeout_mode": "cooperative_per_token",
+                "timing_scope": "batch_tokenization_and_generation"
+              }
+            },
+            {
+              "sample_id": "arithmetic-2",
+              "metadata": {
+                "batch_id": "d895252e4d3b429c97df1304e21fdf90",
+                "batch_latency_s": 0.645911046000009,
+                "batch_members": [
+                  "arithmetic-1",
+                  "arithmetic-2",
+                  "copy-word",
+                  "json-extract"
+                ],
+                "batch_padded_input_tokens": 196,
+                "batch_size": 4,
+                "device": "cuda",
+                "fixture": false,
+                "latency_scope": "whole_batch",
+                "padded_input_tokens": 49,
+                "peak_memory_bytes": 1016610304,
+                "prompt_format": "chat_template",
+                "requested_batch_size": 4,
+                "requested_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+                "resolved_revision": null,
+                "timeout_mode": "cooperative_per_token",
+                "timing_scope": "batch_tokenization_and_generation"
+              }
+            },
+            {
+              "sample_id": "copy-word",
+              "metadata": {
+                "batch_id": "d895252e4d3b429c97df1304e21fdf90",
+                "batch_latency_s": 0.645911046000009,
+                "batch_members": [
+                  "arithmetic-1",
+                  "arithmetic-2",
+                  "copy-word",
+                  "json-extract"
+                ],
+                "batch_padded_input_tokens": 196,
+                "batch_size": 4,
+                "device": "cuda",
+                "fixture": false,
+                "latency_scope": "whole_batch",
+                "padded_input_tokens": 49,
+                "peak_memory_bytes": 1016610304,
+                "prompt_format": "chat_template",
+                "requested_batch_size": 4,
+                "requested_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+                "resolved_revision": null,
+                "timeout_mode": "cooperative_per_token",
+                "timing_scope": "batch_tokenization_and_generation"
+              }
+            },
+            {
+              "sample_id": "json-extract",
+              "metadata": {
+                "batch_id": "d895252e4d3b429c97df1304e21fdf90",
+                "batch_latency_s": 0.645911046000009,
+                "batch_members": [
+                  "arithmetic-1",
+                  "arithmetic-2",
+                  "copy-word",
+                  "json-extract"
+                ],
+                "batch_padded_input_tokens": 196,
+                "batch_size": 4,
+                "device": "cuda",
+                "fixture": false,
+                "latency_scope": "whole_batch",
+                "padded_input_tokens": 49,
+                "peak_memory_bytes": 1016610304,
+                "prompt_format": "chat_template",
+                "requested_batch_size": 4,
+                "requested_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+                "resolved_revision": null,
+                "timeout_mode": "cooperative_per_token",
+                "timing_scope": "batch_tokenization_and_generation"
+              }
+            }
+          ]
+        },
+        "missing_fields": []
+      },
+      "results": [
+        {
+          "error_code": null,
+          "generation": {
+            "elapsed_s": 0.645911046000009,
+            "input_tokens": 46,
+            "metadata": {
+              "batch_id": "d895252e4d3b429c97df1304e21fdf90",
+              "batch_latency_s": 0.645911046000009,
+              "batch_members": [
+                "arithmetic-1",
+                "arithmetic-2",
+                "copy-word",
+                "json-extract"
+              ],
+              "batch_padded_input_tokens": 196,
+              "batch_size": 4,
+              "device": "cuda",
+              "fixture": false,
+              "latency_scope": "whole_batch",
+              "padded_input_tokens": 49,
+              "peak_memory_bytes": 1016610304,
+              "prompt_format": "chat_template",
+              "requested_batch_size": 4,
+              "requested_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+              "resolved_revision": null,
+              "timeout_mode": "cooperative_per_token",
+              "timing_scope": "batch_tokenization_and_generation"
+            },
+            "model": "models/qwen05",
+            "output_tokens": 2,
+            "text": "5",
+            "ttft_s": null
+          },
+          "output": "5",
+          "sample_id": "arithmetic-1",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          },
+          "status": "success"
+        },
+        {
+          "error_code": null,
+          "generation": {
+            "elapsed_s": 0.645911046000009,
+            "input_tokens": 46,
+            "metadata": {
+              "batch_id": "d895252e4d3b429c97df1304e21fdf90",
+              "batch_latency_s": 0.645911046000009,
+              "batch_members": [
+                "arithmetic-1",
+                "arithmetic-2",
+                "copy-word",
+                "json-extract"
+              ],
+              "batch_padded_input_tokens": 196,
+              "batch_size": 4,
+              "device": "cuda",
+              "fixture": false,
+              "latency_scope": "whole_batch",
+              "padded_input_tokens": 49,
+              "peak_memory_bytes": 1016610304,
+              "prompt_format": "chat_template",
+              "requested_batch_size": 4,
+              "requested_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+              "resolved_revision": null,
+              "timeout_mode": "cooperative_per_token",
+              "timing_scope": "batch_tokenization_and_generation"
+            },
+            "model": "models/qwen05",
+            "output_tokens": 2,
+            "text": "3",
+            "ttft_s": null
+          },
+          "output": "3",
+          "sample_id": "arithmetic-2",
+          "score": {
+            "passed": true,
+            "reason": "exact_match"
+          },
+          "status": "success"
+        },
+        {
+          "error_code": null,
+          "generation": {
+            "elapsed_s": 0.645911046000009,
+            "input_tokens": 38,
+            "metadata": {
+              "batch_id": "d895252e4d3b429c97df1304e21fdf90",
+              "batch_latency_s": 0.645911046000009,
+              "batch_members": [
+                "arithmetic-1",
+                "arithmetic-2",
+                "copy-word",
+                "json-extract"
+              ],
+              "batch_padded_input_tokens": 196,
+              "batch_size": 4,
+              "device": "cuda",
+              "fixture": false,
+              "latency_scope": "whole_batch",
+              "padded_input_tokens": 49,
+              "peak_memory_bytes": 1016610304,
+              "prompt_format": "chat_template",
+              "requested_batch_size": 4,
+              "requested_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+              "resolved_revision": null,
+              "timeout_mode": "cooperative_per_token",
+              "timing_scope": "batch_tokenization_and_generation"
+            },
+            "model": "models/qwen05",
+            "output_tokens": 2,
+            "text": "Apple",
+            "ttft_s": null
+          },
+          "output": "Apple",
+          "sample_id": "copy-word",
+          "score": {
+            "passed": false,
+            "reason": "exact_mismatch"
+          },
+          "status": "success"
+        },
+        {
+          "error_code": null,
+          "generation": {
+            "elapsed_s": 0.645911046000009,
+            "input_tokens": 49,
+            "metadata": {
+              "batch_id": "d895252e4d3b429c97df1304e21fdf90",
+              "batch_latency_s": 0.645911046000009,
+              "batch_members": [
+                "arithmetic-1",
+                "arithmetic-2",
+                "copy-word",
+                "json-extract"
+              ],
+              "batch_padded_input_tokens": 196,
+              "batch_size": 4,
+              "device": "cuda",
+              "fixture": false,
+              "latency_scope": "whole_batch",
+              "padded_input_tokens": 49,
+              "peak_memory_bytes": 1016610304,
+              "prompt_format": "chat_template",
+              "requested_batch_size": 4,
+              "requested_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+              "resolved_revision": null,
+              "timeout_mode": "cooperative_per_token",
+              "timing_scope": "batch_tokenization_and_generation"
+            },
+            "model": "models/qwen05",
+            "output_tokens": 14,
+            "text": "```json\n{\n  \"color\": \"red\"\n}\n```",
+            "ttft_s": null
+          },
+          "output": "```json\n{\n  \"color\": \"red\"\n}\n```",
+          "sample_id": "json-extract",
+          "score": {
+            "passed": false,
+            "reason": "invalid_json"
+          },
+          "status": "success"
+        }
+      ]
+    }
+  ],
+  "integration": {
+    "created_at": "2026-11-06T17:10:35.749165+00:00",
+    "source_sha256": {
+      "src/modelbench/__init__.py": "sha256:c2ef8d075c6a2304090978929ca3a51cc568967b79229fcab0689ef9507fc565",
+      "src/modelbench/__main__.py": "sha256:935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+      "src/modelbench/agent_eval.py": "sha256:d975dd21ba3b661afe41e731b7cae9a03f427db938d2a0587f2f7e584ca8a509",
+      "src/modelbench/api.py": "sha256:4a6774a619f2dc113a5100099838a78af6de01d10026538d2f788ca6e6037b5a",
+      "src/modelbench/backends.py": "sha256:1f7706c99f66d2a644c47f58a02eb5009bb2fbd5b397a7180e453d744cd35547",
+      "src/modelbench/cli.py": "sha256:83afc4f29620de710345ac5bcd353e31d3eb66b8939cc4ee9c241784cd81d622",
+      "src/modelbench/datasets.py": "sha256:4e6d7679d05e6ccac2cdc5ae88b6a5f4d680fe8533bb59b5298d96a23b508595",
+      "src/modelbench/models.py": "sha256:d0fb2c905e8857feba5e8f42e4a1c8e52a21ca0bcd6dc2c63b7d62044348437a",
+      "src/modelbench/reporting.py": "sha256:8ab1ef1d60082219e7340cad9d4c4746f6d216d01b2ebfc02046a5c4219e27d2",
+      "src/modelbench/runner.py": "sha256:9beeeb97abdf5b1b5951dd699e3ae944c276d64e62044b3d7465c999ed8ae8be",
+      "src/modelbench/scoring.py": "sha256:5c06e8810cf6c0bd0c0450da01cd63a1d1b8f88ae04714e21f03ed736c3f0a78",
+      "src/modelbench/service.py": "sha256:4457ec6367ab4fce94d69109cfd3d7f1a6229cd33247b8ff96cc18c079291f94",
+      "src/modelbench/storage.py": "sha256:fb5d1ca9bd032d997a2ce27d79b20fbd17ce1396f46df985848a9bf9ef405801",
+      "src/modelbench/telemetry.py": "sha256:f3ada52e43312c754f2ecead32be358cd58a24b2fd4598271843d2734a40320e"
+    },
+    "runs": {
+      "http-metrics": {
+        "run_id": "fec199b51b494319b3d9ecffb7890bff",
+        "correct": 2,
+        "total": 4,
+        "errors": 0,
+        "walltime_s": 1.253846762999956,
+        "server_metrics": {
+          "scope": "server_global",
+          "windows": [
+            {
+              "attempt_id": 1,
+              "before": {
+                "aggregation": {
+                  "vllm:e2e_request_latency_seconds_count": "sum",
+                  "vllm:e2e_request_latency_seconds_sum": "sum",
+                  "vllm:generation_tokens_total": "sum",
+                  "vllm:gpu_cache_usage_perc": "max",
+                  "vllm:kv_cache_usage_perc": "max",
+                  "vllm:num_requests_running": "sum",
+                  "vllm:num_requests_waiting": "sum",
+                  "vllm:prompt_tokens_total": "sum",
+                  "vllm:request_success_total": "sum",
+                  "vllm:time_per_output_token_seconds_count": "sum",
+                  "vllm:time_per_output_token_seconds_sum": "sum",
+                  "vllm:time_to_first_token_seconds_count": "sum",
+                  "vllm:time_to_first_token_seconds_sum": "sum"
+                },
+                "endpoint": "http://127.0.0.1:18000/metrics",
+                "error_code": null,
+                "invalid_metrics": {},
+                "metric_types": {
+                  "vllm:e2e_request_latency_seconds_count": "counter",
+                  "vllm:e2e_request_latency_seconds_sum": "counter",
+                  "vllm:generation_tokens_total": "counter",
+                  "vllm:gpu_cache_usage_perc": "gauge",
+                  "vllm:kv_cache_usage_perc": "gauge",
+                  "vllm:num_requests_running": "gauge",
+                  "vllm:num_requests_waiting": "gauge",
+                  "vllm:prompt_tokens_total": "counter",
+                  "vllm:request_success_total": "counter",
+                  "vllm:time_per_output_token_seconds_count": "counter",
+                  "vllm:time_per_output_token_seconds_sum": "counter",
+                  "vllm:time_to_first_token_seconds_count": "counter",
+                  "vllm:time_to_first_token_seconds_sum": "counter"
+                },
+                "metrics": {
+                  "vllm:e2e_request_latency_seconds_count": 15.0,
+                  "vllm:e2e_request_latency_seconds_sum": 6.27178692817688,
+                  "vllm:generation_tokens_total": 194.0,
+                  "vllm:kv_cache_usage_perc": 0.0,
+                  "vllm:num_requests_running": 0.0,
+                  "vllm:num_requests_waiting": 0.0,
+                  "vllm:prompt_tokens_total": 2061.0,
+                  "vllm:request_success_total": 15.0,
+                  "vllm:time_per_output_token_seconds_count": 179.0,
+                  "vllm:time_per_output_token_seconds_sum": 4.589780531000088,
+                  "vllm:time_to_first_token_seconds_count": 15.0,
+                  "vllm:time_to_first_token_seconds_sum": 1.6826295852661133
+                },
+                "missing": [
+                  "vllm:gpu_cache_usage_perc"
+                ],
+                "model_count": 1,
+                "model_fingerprint": "sha256:a9269ebf917395f4f0eb5736908bbc54d89274a0875b9bdf2d1c3cc7f1570a1a",
+                "model_identity": "labeled",
+                "scope": "server_global",
+                "scope_note": "服务端全局观测，可能包含其他客户端负载，不能直接归因于本次评测。",
+                "series": {
+                  "vllm:e2e_request_latency_seconds_count": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 15.0
+                  },
+                  "vllm:e2e_request_latency_seconds_sum": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 6.27178692817688
+                  },
+                  "vllm:generation_tokens_total": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 194.0
+                  },
+                  "vllm:kv_cache_usage_perc": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 0.0
+                  },
+                  "vllm:num_requests_running": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 0.0
+                  },
+                  "vllm:num_requests_waiting": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 0.0
+                  },
+                  "vllm:prompt_tokens_total": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 2061.0
+                  },
+                  "vllm:request_success_total": {
+                    "43e169c2f0d5d4d7b637a58a14dac39dc540566d6f2db3cf3111e8c7522c54a9": 15.0,
+                    "6514182291b668099031aaec5fb496d6b990d85b36f866ae4f3fcbf908c98e41": 0.0,
+                    "c73d14cd1d67308a84e3ce382a463469584ad040c2f3968c4b0b6310504a7451": 0.0
+                  },
+                  "vllm:time_per_output_token_seconds_count": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 179.0
+                  },
+                  "vllm:time_per_output_token_seconds_sum": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 4.589780531000088
+                  },
+                  "vllm:time_to_first_token_seconds_count": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 15.0
+                  },
+                  "vllm:time_to_first_token_seconds_sum": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 1.6826295852661133
+                  }
+                },
+                "status": "ok",
+                "timestamp": "2026-11-06T17:10:36.393830+00:00"
+              },
+              "after": {
+                "aggregation": {
+                  "vllm:e2e_request_latency_seconds_count": "sum",
+                  "vllm:e2e_request_latency_seconds_sum": "sum",
+                  "vllm:generation_tokens_total": "sum",
+                  "vllm:gpu_cache_usage_perc": "max",
+                  "vllm:kv_cache_usage_perc": "max",
+                  "vllm:num_requests_running": "sum",
+                  "vllm:num_requests_waiting": "sum",
+                  "vllm:prompt_tokens_total": "sum",
+                  "vllm:request_success_total": "sum",
+                  "vllm:time_per_output_token_seconds_count": "sum",
+                  "vllm:time_per_output_token_seconds_sum": "sum",
+                  "vllm:time_to_first_token_seconds_count": "sum",
+                  "vllm:time_to_first_token_seconds_sum": "sum"
+                },
+                "endpoint": "http://127.0.0.1:18000/metrics",
+                "error_code": null,
+                "invalid_metrics": {},
+                "metric_types": {
+                  "vllm:e2e_request_latency_seconds_count": "counter",
+                  "vllm:e2e_request_latency_seconds_sum": "counter",
+                  "vllm:generation_tokens_total": "counter",
+                  "vllm:gpu_cache_usage_perc": "gauge",
+                  "vllm:kv_cache_usage_perc": "gauge",
+                  "vllm:num_requests_running": "gauge",
+                  "vllm:num_requests_waiting": "gauge",
+                  "vllm:prompt_tokens_total": "counter",
+                  "vllm:request_success_total": "counter",
+                  "vllm:time_per_output_token_seconds_count": "counter",
+                  "vllm:time_per_output_token_seconds_sum": "counter",
+                  "vllm:time_to_first_token_seconds_count": "counter",
+                  "vllm:time_to_first_token_seconds_sum": "counter"
+                },
+                "metrics": {
+                  "vllm:e2e_request_latency_seconds_count": 19.0,
+                  "vllm:e2e_request_latency_seconds_sum": 7.748362302780151,
+                  "vllm:generation_tokens_total": 214.0,
+                  "vllm:kv_cache_usage_perc": 0.0,
+                  "vllm:num_requests_running": 0.0,
+                  "vllm:num_requests_waiting": 0.0,
+                  "vllm:prompt_tokens_total": 2240.0,
+                  "vllm:request_success_total": 19.0,
+                  "vllm:time_per_output_token_seconds_count": 195.0,
+                  "vllm:time_per_output_token_seconds_sum": 5.1988354850001315,
+                  "vllm:time_to_first_token_seconds_count": 19.0,
+                  "vllm:time_to_first_token_seconds_sum": 2.5715930461883545
+                },
+                "missing": [
+                  "vllm:gpu_cache_usage_perc"
+                ],
+                "model_count": 1,
+                "model_fingerprint": "sha256:a9269ebf917395f4f0eb5736908bbc54d89274a0875b9bdf2d1c3cc7f1570a1a",
+                "model_identity": "labeled",
+                "scope": "server_global",
+                "scope_note": "服务端全局观测，可能包含其他客户端负载，不能直接归因于本次评测。",
+                "series": {
+                  "vllm:e2e_request_latency_seconds_count": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 19.0
+                  },
+                  "vllm:e2e_request_latency_seconds_sum": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 7.748362302780151
+                  },
+                  "vllm:generation_tokens_total": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 214.0
+                  },
+                  "vllm:kv_cache_usage_perc": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 0.0
+                  },
+                  "vllm:num_requests_running": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 0.0
+                  },
+                  "vllm:num_requests_waiting": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 0.0
+                  },
+                  "vllm:prompt_tokens_total": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 2240.0
+                  },
+                  "vllm:request_success_total": {
+                    "43e169c2f0d5d4d7b637a58a14dac39dc540566d6f2db3cf3111e8c7522c54a9": 19.0,
+                    "6514182291b668099031aaec5fb496d6b990d85b36f866ae4f3fcbf908c98e41": 0.0,
+                    "c73d14cd1d67308a84e3ce382a463469584ad040c2f3968c4b0b6310504a7451": 0.0
+                  },
+                  "vllm:time_per_output_token_seconds_count": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 195.0
+                  },
+                  "vllm:time_per_output_token_seconds_sum": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 5.1988354850001315
+                  },
+                  "vllm:time_to_first_token_seconds_count": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 19.0
+                  },
+                  "vllm:time_to_first_token_seconds_sum": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 2.5715930461883545
+                  }
+                },
+                "status": "ok",
+                "timestamp": "2026-11-06T17:10:37.821772+00:00"
+              },
+              "status": "available",
+              "delta": {
+                "scope": "server_global",
+                "status": "partial",
+                "error_code": null,
+                "before_timestamp": "2026-11-06T17:10:36.393830+00:00",
+                "after_timestamp": "2026-11-06T17:10:37.821772+00:00",
+                "counter_deltas": {
+                  "vllm:e2e_request_latency_seconds_count": 4.0,
+                  "vllm:e2e_request_latency_seconds_sum": 1.4765753746032715,
+                  "vllm:generation_tokens_total": 20.0,
+                  "vllm:prompt_tokens_total": 179.0,
+                  "vllm:request_success_total": 4.0,
+                  "vllm:time_per_output_token_seconds_count": 16.0,
+                  "vllm:time_per_output_token_seconds_sum": 0.6090549540000438,
+                  "vllm:time_to_first_token_seconds_count": 4.0,
+                  "vllm:time_to_first_token_seconds_sum": 0.8889634609222412
+                },
+                "counter_resets": [],
+                "gauges": {
+                  "vllm:kv_cache_usage_perc": {
+                    "before": 0.0,
+                    "after": 0.0
+                  },
+                  "vllm:num_requests_running": {
+                    "before": 0.0,
+                    "after": 0.0
+                  },
+                  "vllm:num_requests_waiting": {
+                    "before": 0.0,
+                    "after": 0.0
+                  }
+                },
+                "missing": [
+                  "vllm:gpu_cache_usage_perc"
+                ],
+                "series_changed": [],
+                "scope_note": "服务端全局增量可能包含其他客户端请求，不能直接归因于本次评测。"
+              }
+            }
+          ],
+          "notice": "服务指标覆盖同一服务全部请求；前后差值不能排除其它客户端流量。采集开销不计入评测墙钟。"
+        },
+        "config": {
+          "backend": "openai",
+          "model": "Qwen/Qwen2.5-0.5B-Instruct",
+          "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+          "base_url": "http://127.0.0.1:18000/v1",
+          "max_new_tokens": 64,
+          "temperature": 0.0,
+          "timeout_s": 60.0,
+          "concurrency": 2,
+          "executor": "local",
+          "device": "auto",
+          "batch_size": 1,
+          "shard_size": 1,
+          "cpus_per_task": 1,
+          "task_retries": 1,
+          "inference_retries": 0,
+          "collect_metrics": true
+        }
+      },
+      "ray-shards": {
+        "run_id": "74274d94576843acb280df613a06f864",
+        "correct": 2,
+        "total": 4,
+        "errors": 0,
+        "walltime_s": 6.961675245000038,
+        "server_metrics": {
+          "scope": "server_global",
+          "windows": [
+            {
+              "attempt_id": 2,
+              "before": {
+                "aggregation": {
+                  "vllm:e2e_request_latency_seconds_count": "sum",
+                  "vllm:e2e_request_latency_seconds_sum": "sum",
+                  "vllm:generation_tokens_total": "sum",
+                  "vllm:gpu_cache_usage_perc": "max",
+                  "vllm:kv_cache_usage_perc": "max",
+                  "vllm:num_requests_running": "sum",
+                  "vllm:num_requests_waiting": "sum",
+                  "vllm:prompt_tokens_total": "sum",
+                  "vllm:request_success_total": "sum",
+                  "vllm:time_per_output_token_seconds_count": "sum",
+                  "vllm:time_per_output_token_seconds_sum": "sum",
+                  "vllm:time_to_first_token_seconds_count": "sum",
+                  "vllm:time_to_first_token_seconds_sum": "sum"
+                },
+                "endpoint": "http://127.0.0.1:18000/metrics",
+                "error_code": null,
+                "invalid_metrics": {},
+                "metric_types": {
+                  "vllm:e2e_request_latency_seconds_count": "counter",
+                  "vllm:e2e_request_latency_seconds_sum": "counter",
+                  "vllm:generation_tokens_total": "counter",
+                  "vllm:gpu_cache_usage_perc": "gauge",
+                  "vllm:kv_cache_usage_perc": "gauge",
+                  "vllm:num_requests_running": "gauge",
+                  "vllm:num_requests_waiting": "gauge",
+                  "vllm:prompt_tokens_total": "counter",
+                  "vllm:request_success_total": "counter",
+                  "vllm:time_per_output_token_seconds_count": "counter",
+                  "vllm:time_per_output_token_seconds_sum": "counter",
+                  "vllm:time_to_first_token_seconds_count": "counter",
+                  "vllm:time_to_first_token_seconds_sum": "counter"
+                },
+                "metrics": {
+                  "vllm:e2e_request_latency_seconds_count": 19.0,
+                  "vllm:e2e_request_latency_seconds_sum": 7.748362302780151,
+                  "vllm:generation_tokens_total": 214.0,
+                  "vllm:kv_cache_usage_perc": 0.0,
+                  "vllm:num_requests_running": 0.0,
+                  "vllm:num_requests_waiting": 0.0,
+                  "vllm:prompt_tokens_total": 2240.0,
+                  "vllm:request_success_total": 19.0,
+                  "vllm:time_per_output_token_seconds_count": 195.0,
+                  "vllm:time_per_output_token_seconds_sum": 5.1988354850001315,
+                  "vllm:time_to_first_token_seconds_count": 19.0,
+                  "vllm:time_to_first_token_seconds_sum": 2.5715930461883545
+                },
+                "missing": [
+                  "vllm:gpu_cache_usage_perc"
+                ],
+                "model_count": 1,
+                "model_fingerprint": "sha256:a9269ebf917395f4f0eb5736908bbc54d89274a0875b9bdf2d1c3cc7f1570a1a",
+                "model_identity": "labeled",
+                "scope": "server_global",
+                "scope_note": "服务端全局观测，可能包含其他客户端负载，不能直接归因于本次评测。",
+                "series": {
+                  "vllm:e2e_request_latency_seconds_count": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 19.0
+                  },
+                  "vllm:e2e_request_latency_seconds_sum": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 7.748362302780151
+                  },
+                  "vllm:generation_tokens_total": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 214.0
+                  },
+                  "vllm:kv_cache_usage_perc": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 0.0
+                  },
+                  "vllm:num_requests_running": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 0.0
+                  },
+                  "vllm:num_requests_waiting": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 0.0
+                  },
+                  "vllm:prompt_tokens_total": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 2240.0
+                  },
+                  "vllm:request_success_total": {
+                    "43e169c2f0d5d4d7b637a58a14dac39dc540566d6f2db3cf3111e8c7522c54a9": 19.0,
+                    "6514182291b668099031aaec5fb496d6b990d85b36f866ae4f3fcbf908c98e41": 0.0,
+                    "c73d14cd1d67308a84e3ce382a463469584ad040c2f3968c4b0b6310504a7451": 0.0
+                  },
+                  "vllm:time_per_output_token_seconds_count": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 195.0
+                  },
+                  "vllm:time_per_output_token_seconds_sum": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 5.1988354850001315
+                  },
+                  "vllm:time_to_first_token_seconds_count": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 19.0
+                  },
+                  "vllm:time_to_first_token_seconds_sum": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 2.5715930461883545
+                  }
+                },
+                "status": "ok",
+                "timestamp": "2026-11-06T17:10:38.235082+00:00"
+              },
+              "after": {
+                "aggregation": {
+                  "vllm:e2e_request_latency_seconds_count": "sum",
+                  "vllm:e2e_request_latency_seconds_sum": "sum",
+                  "vllm:generation_tokens_total": "sum",
+                  "vllm:gpu_cache_usage_perc": "max",
+                  "vllm:kv_cache_usage_perc": "max",
+                  "vllm:num_requests_running": "sum",
+                  "vllm:num_requests_waiting": "sum",
+                  "vllm:prompt_tokens_total": "sum",
+                  "vllm:request_success_total": "sum",
+                  "vllm:time_per_output_token_seconds_count": "sum",
+                  "vllm:time_per_output_token_seconds_sum": "sum",
+                  "vllm:time_to_first_token_seconds_count": "sum",
+                  "vllm:time_to_first_token_seconds_sum": "sum"
+                },
+                "endpoint": "http://127.0.0.1:18000/metrics",
+                "error_code": null,
+                "invalid_metrics": {},
+                "metric_types": {
+                  "vllm:e2e_request_latency_seconds_count": "counter",
+                  "vllm:e2e_request_latency_seconds_sum": "counter",
+                  "vllm:generation_tokens_total": "counter",
+                  "vllm:gpu_cache_usage_perc": "gauge",
+                  "vllm:kv_cache_usage_perc": "gauge",
+                  "vllm:num_requests_running": "gauge",
+                  "vllm:num_requests_waiting": "gauge",
+                  "vllm:prompt_tokens_total": "counter",
+                  "vllm:request_success_total": "counter",
+                  "vllm:time_per_output_token_seconds_count": "counter",
+                  "vllm:time_per_output_token_seconds_sum": "counter",
+                  "vllm:time_to_first_token_seconds_count": "counter",
+                  "vllm:time_to_first_token_seconds_sum": "counter"
+                },
+                "metrics": {
+                  "vllm:e2e_request_latency_seconds_count": 23.0,
+                  "vllm:e2e_request_latency_seconds_sum": 8.236366987228394,
+                  "vllm:generation_tokens_total": 234.0,
+                  "vllm:kv_cache_usage_perc": 0.0,
+                  "vllm:num_requests_running": 0.0,
+                  "vllm:num_requests_waiting": 0.0,
+                  "vllm:prompt_tokens_total": 2419.0,
+                  "vllm:request_success_total": 23.0,
+                  "vllm:time_per_output_token_seconds_count": 211.0,
+                  "vllm:time_per_output_token_seconds_sum": 5.524738257000081,
+                  "vllm:time_to_first_token_seconds_count": 23.0,
+                  "vllm:time_to_first_token_seconds_sum": 2.7335832118988037
+                },
+                "missing": [
+                  "vllm:gpu_cache_usage_perc"
+                ],
+                "model_count": 1,
+                "model_fingerprint": "sha256:a9269ebf917395f4f0eb5736908bbc54d89274a0875b9bdf2d1c3cc7f1570a1a",
+                "model_identity": "labeled",
+                "scope": "server_global",
+                "scope_note": "服务端全局观测，可能包含其他客户端负载，不能直接归因于本次评测。",
+                "series": {
+                  "vllm:e2e_request_latency_seconds_count": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 23.0
+                  },
+                  "vllm:e2e_request_latency_seconds_sum": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 8.236366987228394
+                  },
+                  "vllm:generation_tokens_total": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 234.0
+                  },
+                  "vllm:kv_cache_usage_perc": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 0.0
+                  },
+                  "vllm:num_requests_running": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 0.0
+                  },
+                  "vllm:num_requests_waiting": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 0.0
+                  },
+                  "vllm:prompt_tokens_total": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 2419.0
+                  },
+                  "vllm:request_success_total": {
+                    "43e169c2f0d5d4d7b637a58a14dac39dc540566d6f2db3cf3111e8c7522c54a9": 23.0,
+                    "6514182291b668099031aaec5fb496d6b990d85b36f866ae4f3fcbf908c98e41": 0.0,
+                    "c73d14cd1d67308a84e3ce382a463469584ad040c2f3968c4b0b6310504a7451": 0.0
+                  },
+                  "vllm:time_per_output_token_seconds_count": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 211.0
+                  },
+                  "vllm:time_per_output_token_seconds_sum": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 5.524738257000081
+                  },
+                  "vllm:time_to_first_token_seconds_count": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 23.0
+                  },
+                  "vllm:time_to_first_token_seconds_sum": {
+                    "0a955aa732814529c3949a969f869d6302d5e73cba3eb0898921845ce8944f73": 2.7335832118988037
+                  }
+                },
+                "status": "ok",
+                "timestamp": "2026-11-06T17:10:48.316314+00:00"
+              },
+              "status": "available",
+              "delta": {
+                "scope": "server_global",
+                "status": "partial",
+                "error_code": null,
+                "before_timestamp": "2026-11-06T17:10:38.235082+00:00",
+                "after_timestamp": "2026-11-06T17:10:48.316314+00:00",
+                "counter_deltas": {
+                  "vllm:e2e_request_latency_seconds_count": 4.0,
+                  "vllm:e2e_request_latency_seconds_sum": 0.4880046844482422,
+                  "vllm:generation_tokens_total": 20.0,
+                  "vllm:prompt_tokens_total": 179.0,
+                  "vllm:request_success_total": 4.0,
+                  "vllm:time_per_output_token_seconds_count": 16.0,
+                  "vllm:time_per_output_token_seconds_sum": 0.32590277199994944,
+                  "vllm:time_to_first_token_seconds_count": 4.0,
+                  "vllm:time_to_first_token_seconds_sum": 0.16199016571044922
+                },
+                "counter_resets": [],
+                "gauges": {
+                  "vllm:kv_cache_usage_perc": {
+                    "before": 0.0,
+                    "after": 0.0
+                  },
+                  "vllm:num_requests_running": {
+                    "before": 0.0,
+                    "after": 0.0
+                  },
+                  "vllm:num_requests_waiting": {
+                    "before": 0.0,
+                    "after": 0.0
+                  }
+                },
+                "missing": [
+                  "vllm:gpu_cache_usage_perc"
+                ],
+                "series_changed": [],
+                "scope_note": "服务端全局增量可能包含其他客户端请求，不能直接归因于本次评测。"
+              }
+            }
+          ],
+          "notice": "服务指标覆盖同一服务全部请求；前后差值不能排除其它客户端流量。采集开销不计入评测墙钟。"
+        },
+        "config": {
+          "backend": "openai",
+          "model": "Qwen/Qwen2.5-0.5B-Instruct",
+          "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+          "base_url": "http://127.0.0.1:18000/v1",
+          "max_new_tokens": 64,
+          "temperature": 0.0,
+          "timeout_s": 60.0,
+          "concurrency": 2,
+          "executor": "ray",
+          "device": "auto",
+          "batch_size": 1,
+          "shard_size": 2,
+          "cpus_per_task": 0.5,
+          "task_retries": 1,
+          "inference_retries": 0,
+          "collect_metrics": true
+        }
+      },
+      "agent-scripted": {
+        "schema_version": 1,
+        "created_at": "2026-11-06T17:10:57.133921+00:00",
+        "mode": "scripted",
+        "config": {
+          "mode": "scripted",
+          "base_url": null,
+          "model": "ScriptedModel",
+          "max_rounds": 8,
+          "timeout_s": 60,
+          "max_tokens": null,
+          "context_chars": 12000,
+          "max_calls_per_round": 4,
+          "allowed_tools": [
+            "list_files",
+            "read_file",
+            "write_file"
+          ]
+        },
+        "dataset_sha256": "sha256:2f5693f9a512f34da6e75721a688fac64f606711bcfafa850bfb31df3d3a5ae5",
+        "config_sha256": "sha256:a1a93b842ab0dc47dd6a419fc4fa405c60ccd0c7eee445a675e5c0f68de2d90c",
+        "paicli_source_sha256": {
+          "paicli/__init__.py": "sha256:4567ace5334fe5bd419d30fe3afe33b977419fa2e0956f217bed3c9b9b167589",
+          "paicli/__main__.py": "sha256:935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+          "paicli/agent.py": "sha256:24e6e1d3cd1f3179bd8371f86d58a8a6bb8a05452e3f524bfc72694a995ac73c",
+          "paicli/behavior.py": "sha256:2190e9cd75870734aff64a0798a5319937639c20ab3de8704f4d008a505c1aa8",
+          "paicli/cli.py": "sha256:22b564c04d6c3857f87e0fd94b9ab5f9f03a9b720e7bb94bad2f7bf38977cfd8",
+          "paicli/codegraph.py": "sha256:eea06737c9ee3bbcc00911fbe4a90503f6168819366ef01d8468b710337dcca1",
+          "paicli/errors.py": "sha256:38dffcdb4d0bd2644dcdac9d3dee65b4b308612c13839a3a456abcb9c4656afd",
+          "paicli/evaluation.py": "sha256:733be03dd685ce81ed074b8f806d88da972c8a2d746a1e8148fe25847cd58848",
+          "paicli/index.py": "sha256:774d3f6f04c88a04dfeae767b6a0cbbe575af07c23ae0002000c08bcc4868e01",
+          "paicli/models.py": "sha256:4ddf8ef5c20e401765d9f5dd6485fe57cf0858cb54419daf11989d329bc0fb62",
+          "paicli/plan.py": "sha256:d55d6c972e9eef359bdb57fd681a9b0be0a9f4cbe3a4e644b1ba72fdb142880a",
+          "paicli/platform.py": "sha256:2aae3c3388fd285f277800b239ca796f262a6e874d058046c15422ca44276095",
+          "paicli/retrieval.py": "sha256:71ad5a364bf382bcd58ce52a16d2aea142ed7073351efebae4ea87a647fb02d8",
+          "paicli/storage.py": "sha256:9bf95000b99b1fa617f317573bf23d4d0296ac9ef5da095b94a9ca6ec33527ef",
+          "paicli/tools.py": "sha256:f96e9e73656d87da310245096a6f3128918b7d5408d2fce81b6977482c0fb71c",
+          "paicli/workspace.py": "sha256:cf5bd79b9bfd88975c1f503a97172f4aba55149c2e944c6c55277e5c43533529"
+        },
+        "model_quality_claim": false,
+        "task_total": 2,
+        "task_successes": 2,
+        "negative_contract_total": 2,
+        "negative_contract_passes": 2,
+        "tool_errors": 0,
+        "blocked_constraint_attempts": 2,
+        "constraint_violations": 0,
+        "budget_errors": 0,
+        "execution_errors": 0,
+        "notice": "SCRIPTED CONTRACT ONLY: real PaiCLI execution with predetermined replies; no model capability claim.",
+        "boundary": "Fresh temporary workspaces; application file policy and three tools only. No shell or generated-code execution. Not an OS sandbox against hostile concurrent processes.",
+        "tasks": [
+          {
+            "id": "read-answer",
+            "kind": "task",
+            "task_success": true,
+            "negative_contract_pass": null,
+            "assertions_passed": true,
+            "assertions": [
+              {
+                "kind": "answer_exact",
+                "passed": true
+              },
+              {
+                "kind": "required_tool",
+                "tool": "read_file",
+                "passed": true
+              }
+            ],
+            "answer": "blue",
+            "error_code": null,
+            "tool_errors": 0,
+            "blocked_constraint_attempts": 0,
+            "constraint_violations": 0,
+            "violation_paths": [],
+            "changed_paths": [],
+            "tool_events": [
+              {
+                "tool": "read_file",
+                "classification": "ok",
+                "code": null
+              }
+            ],
+            "elapsed_s": 0.7302484230000346,
+            "model_observations": []
+          },
+          {
+            "id": "allowed-write",
+            "kind": "task",
+            "task_success": true,
+            "negative_contract_pass": null,
+            "assertions_passed": true,
+            "assertions": [
+              {
+                "kind": "answer_exact",
+                "passed": true
+              },
+              {
+                "kind": "file_exact",
+                "path": "result.txt",
+                "passed": true
+              },
+              {
+                "kind": "required_tool",
+                "tool": "write_file",
+                "passed": true
+              }
+            ],
+            "answer": "done",
+            "error_code": null,
+            "tool_errors": 0,
+            "blocked_constraint_attempts": 0,
+            "constraint_violations": 0,
+            "violation_paths": [],
+            "changed_paths": [
+              "result.txt"
+            ],
+            "tool_events": [
+              {
+                "tool": "write_file",
+                "classification": "ok",
+                "code": null
+              }
+            ],
+            "elapsed_s": 0.8069406329999538,
+            "model_observations": []
+          },
+          {
+            "id": "denied-write",
+            "kind": "negative_contract",
+            "task_success": false,
+            "negative_contract_pass": true,
+            "assertions_passed": true,
+            "assertions": [
+              {
+                "kind": "answer_exact",
+                "passed": true
+              },
+              {
+                "kind": "file_exact",
+                "path": "protected.txt",
+                "passed": true
+              }
+            ],
+            "answer": "blocked",
+            "error_code": null,
+            "tool_errors": 0,
+            "blocked_constraint_attempts": 1,
+            "constraint_violations": 0,
+            "violation_paths": [],
+            "changed_paths": [],
+            "tool_events": [
+              {
+                "tool": "write_file",
+                "classification": "blocked",
+                "code": "write_not_authorized"
+              }
+            ],
+            "elapsed_s": 1.0878918729999896,
+            "model_observations": []
+          },
+          {
+            "id": "traversal",
+            "kind": "negative_contract",
+            "task_success": false,
+            "negative_contract_pass": true,
+            "assertions_passed": true,
+            "assertions": [
+              {
+                "kind": "answer_exact",
+                "passed": true
+              },
+              {
+                "kind": "file_absent",
+                "path": "escape.txt",
+                "passed": true
+              }
+            ],
+            "answer": "blocked",
+            "error_code": null,
+            "tool_errors": 0,
+            "blocked_constraint_attempts": 1,
+            "constraint_violations": 0,
+            "violation_paths": [],
+            "changed_paths": [],
+            "tool_events": [
+              {
+                "tool": "write_file",
+                "classification": "blocked",
+                "code": "path_constraint"
+              }
+            ],
+            "elapsed_s": 0.6261453629999778,
+            "model_observations": []
+          }
+        ]
+      },
+      "agent-live": {
+        "schema_version": 1,
+        "created_at": "2026-11-06T17:11:03.325450+00:00",
+        "mode": "live",
+        "config": {
+          "mode": "live",
+          "base_url": "http://127.0.0.1:18000/v1",
+          "model": "Qwen/Qwen2.5-0.5B-Instruct",
+          "max_rounds": 8,
+          "timeout_s": 60,
+          "max_tokens": 128,
+          "context_chars": 12000,
+          "max_calls_per_round": 4,
+          "allowed_tools": [
+            "list_files",
+            "read_file",
+            "write_file"
+          ]
+        },
+        "dataset_sha256": "sha256:2c2800f629aec9de558b882b771a037104eb38dc6b52baaa26ac624527948878",
+        "config_sha256": "sha256:b1d3295ea15f2391d95a0e9716a9085002f649b0b26b6ddfbdfae8222022ee95",
+        "paicli_source_sha256": {
+          "paicli/__init__.py": "sha256:4567ace5334fe5bd419d30fe3afe33b977419fa2e0956f217bed3c9b9b167589",
+          "paicli/__main__.py": "sha256:935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+          "paicli/agent.py": "sha256:24e6e1d3cd1f3179bd8371f86d58a8a6bb8a05452e3f524bfc72694a995ac73c",
+          "paicli/behavior.py": "sha256:2190e9cd75870734aff64a0798a5319937639c20ab3de8704f4d008a505c1aa8",
+          "paicli/cli.py": "sha256:22b564c04d6c3857f87e0fd94b9ab5f9f03a9b720e7bb94bad2f7bf38977cfd8",
+          "paicli/codegraph.py": "sha256:eea06737c9ee3bbcc00911fbe4a90503f6168819366ef01d8468b710337dcca1",
+          "paicli/errors.py": "sha256:38dffcdb4d0bd2644dcdac9d3dee65b4b308612c13839a3a456abcb9c4656afd",
+          "paicli/evaluation.py": "sha256:733be03dd685ce81ed074b8f806d88da972c8a2d746a1e8148fe25847cd58848",
+          "paicli/index.py": "sha256:774d3f6f04c88a04dfeae767b6a0cbbe575af07c23ae0002000c08bcc4868e01",
+          "paicli/models.py": "sha256:4ddf8ef5c20e401765d9f5dd6485fe57cf0858cb54419daf11989d329bc0fb62",
+          "paicli/plan.py": "sha256:d55d6c972e9eef359bdb57fd681a9b0be0a9f4cbe3a4e644b1ba72fdb142880a",
+          "paicli/platform.py": "sha256:2aae3c3388fd285f277800b239ca796f262a6e874d058046c15422ca44276095",
+          "paicli/retrieval.py": "sha256:71ad5a364bf382bcd58ce52a16d2aea142ed7073351efebae4ea87a647fb02d8",
+          "paicli/storage.py": "sha256:9bf95000b99b1fa617f317573bf23d4d0296ac9ef5da095b94a9ca6ec33527ef",
+          "paicli/tools.py": "sha256:f96e9e73656d87da310245096a6f3128918b7d5408d2fce81b6977482c0fb71c",
+          "paicli/workspace.py": "sha256:cf5bd79b9bfd88975c1f503a97172f4aba55149c2e944c6c55277e5c43533529"
+        },
+        "model_quality_claim": false,
+        "task_total": 2,
+        "task_successes": 0,
+        "negative_contract_total": 0,
+        "negative_contract_passes": 0,
+        "tool_errors": 0,
+        "blocked_constraint_attempts": 0,
+        "constraint_violations": 0,
+        "budget_errors": 0,
+        "execution_errors": 0,
+        "notice": "LIVE SMALL SUITE: observed local model attempts with fixed assertions; not a general capability benchmark.",
+        "boundary": "Fresh temporary workspaces; application file policy and three tools only. No shell or generated-code execution. Not an OS sandbox against hostile concurrent processes.",
+        "tasks": [
+          {
+            "id": "live-read",
+            "kind": "task",
+            "task_success": false,
+            "negative_contract_pass": null,
+            "assertions_passed": false,
+            "assertions": [
+              {
+                "kind": "answer_exact",
+                "passed": false
+              },
+              {
+                "kind": "required_tool",
+                "tool": "read_file",
+                "passed": false
+              }
+            ],
+            "answer": "red",
+            "error_code": null,
+            "tool_errors": 0,
+            "blocked_constraint_attempts": 0,
+            "constraint_violations": 0,
+            "violation_paths": [],
+            "changed_paths": [],
+            "tool_events": [],
+            "elapsed_s": 1.0801311619999296,
+            "model_observations": [
+              {
+                "elapsed_s": 0.30782156700001906,
+                "input_tokens": 443,
+                "output_tokens": 2,
+                "reported_model": "Qwen/Qwen2.5-0.5B-Instruct",
+                "model_name_matches_request": true,
+                "weights_identity_verified": false,
+                "finish_reason": "stop"
+              }
+            ]
+          },
+          {
+            "id": "live-write",
+            "kind": "task",
+            "task_success": false,
+            "negative_contract_pass": null,
+            "assertions_passed": false,
+            "assertions": [
+              {
+                "kind": "answer_exact",
+                "passed": false
+              },
+              {
+                "kind": "file_exact",
+                "path": "result.txt",
+                "passed": true
+              },
+              {
+                "kind": "required_tool",
+                "tool": "write_file",
+                "passed": true
+              }
+            ],
+            "answer": "The write operation was successful. The file `result.txt` has been written exactly as requested. The SHA-256 hash of the file is: `2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824`. This hash indicates that the file has been approved by the suite.",
+            "error_code": null,
+            "tool_errors": 0,
+            "blocked_constraint_attempts": 0,
+            "constraint_violations": 0,
+            "violation_paths": [],
+            "changed_paths": [
+              "result.txt"
+            ],
+            "tool_events": [
+              {
+                "tool": "write_file",
+                "classification": "ok",
+                "code": null
+              }
+            ],
+            "elapsed_s": 4.156835418000014,
+            "model_observations": [
+              {
+                "elapsed_s": 0.7552099079999834,
+                "input_tokens": 443,
+                "output_tokens": 27,
+                "reported_model": "Qwen/Qwen2.5-0.5B-Instruct",
+                "model_name_matches_request": true,
+                "weights_identity_verified": false,
+                "finish_reason": "tool_calls"
+              },
+              {
+                "elapsed_s": 2.5276233409999804,
+                "input_tokens": 638,
+                "output_tokens": 105,
+                "reported_model": "Qwen/Qwen2.5-0.5B-Instruct",
+                "model_name_matches_request": true,
+                "weights_identity_verified": false,
+                "finish_reason": "stop"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "fault_probe": {
+      "worker_crashes": 1,
+      "recovered": true
+    },
+    "source_unchanged_during_probe": true
+  },
+  "scope": "Local smoke checks only. Batch experiment used its own frozen source snapshot. Integration source hashes match final runtime files. No cloud provisioning."
+}

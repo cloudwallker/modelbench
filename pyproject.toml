@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "modelbench-local"
+version = "0.2.1"
+description = "Reproducible model inference and evaluation with explicit evidence boundaries"
+requires-python = ">=3.11"
+dependencies = ["httpx==0.28.1", "fastapi==0.162.0", "uvicorn==0.54.0"]
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0"]
+torch = ["torch>=2.6,<3", "transformers>=4.51,<5", "accelerate>=1,<2"]
+ray = ["ray>=2.40,<3"]
+
+[project.scripts]
+modelbench = "modelbench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"

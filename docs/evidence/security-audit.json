@@ -1,0 +1,221 @@
+{
+  "schema": 1,
+  "date": "2026-11-07",
+  "application_version": "0.2.1",
+  "scope": "Application source, scripts and two installed dependency environments. No external exploit or GPU server run.",
+  "tools": {
+    "pip-audit": "2.10.1",
+    "bandit": "1.9.4"
+  },
+  "windows_dependencies": {
+    "packages": 28,
+    "skipped_packages": 0,
+    "advisory_matches_after_fix": 0,
+    "pip_before": "25.0.1",
+    "pip_after": "26.3"
+  },
+  "historical_gpu_dependencies": {
+    "packages": 161,
+    "skipped_packages": 0,
+    "flagged_packages": 7,
+    "raw_matches": 129,
+    "distinct_advisory_ids": 92,
+    "status": "Unresolved. Do not use for new deployment. Default serving scripts block these audited versions.",
+    "records": [
+      {
+        "name": "diskcache",
+        "version": "5.6.3",
+        "raw_matches": 2,
+        "distinct_advisory_ids": 1
+      },
+      {
+        "name": "ray",
+        "version": "2.48.0",
+        "raw_matches": 11,
+        "distinct_advisory_ids": 6
+      },
+      {
+        "name": "setuptools",
+        "version": "79.0.1",
+        "raw_matches": 3,
+        "distinct_advisory_ids": 2
+      },
+      {
+        "name": "torch",
+        "version": "2.8.0",
+        "raw_matches": 9,
+        "distinct_advisory_ids": 9
+      },
+      {
+        "name": "transformers",
+        "version": "4.57.6",
+        "raw_matches": 9,
+        "distinct_advisory_ids": 6
+      },
+      {
+        "name": "vllm",
+        "version": "0.11.0",
+        "raw_matches": 93,
+        "distinct_advisory_ids": 67
+      },
+      {
+        "name": "xgrammar",
+        "version": "0.1.25",
+        "raw_matches": 2,
+        "distinct_advisory_ids": 1
+      }
+    ],
+    "limitations": [
+      "Matches include duplicates and feature-specific advisories, not confirmed exploits.",
+      "Only public package versions are matched; GPU local build suffixes are retained in private inventory.",
+      "Known-version serving gate is not a complete vulnerability database or an operating-system sandbox."
+    ]
+  },
+  "bandit": {
+    "findings": 15,
+    "medium": 7,
+    "low": 8,
+    "parse_errors": 0,
+    "triage_document": "../ModelBench_安全检查.md",
+    "records": [
+      {
+        "path": "scripts/batch_probe.py",
+        "line": 64,
+        "rule": "B615",
+        "severity": "MEDIUM"
+      },
+      {
+        "path": "scripts/campaign.py",
+        "line": 9,
+        "rule": "B404",
+        "severity": "LOW"
+      },
+      {
+        "path": "scripts/campaign.py",
+        "line": 155,
+        "rule": "B615",
+        "severity": "MEDIUM"
+      },
+      {
+        "path": "scripts/campaign.py",
+        "line": 163,
+        "rule": "B615",
+        "severity": "MEDIUM"
+      },
+      {
+        "path": "scripts/campaign.py",
+        "line": 172,
+        "rule": "B607",
+        "severity": "LOW"
+      },
+      {
+        "path": "scripts/campaign.py",
+        "line": 172,
+        "rule": "B603",
+        "severity": "LOW"
+      },
+      {
+        "path": "scripts/campaign.py",
+        "line": 183,
+        "rule": "B615",
+        "severity": "MEDIUM"
+      },
+      {
+        "path": "scripts/campaign.py",
+        "line": 185,
+        "rule": "B615",
+        "severity": "MEDIUM"
+      },
+      {
+        "path": "scripts/ray_fault_probe.py",
+        "line": 58,
+        "rule": "B110",
+        "severity": "LOW"
+      },
+      {
+        "path": "src/modelbench/agent_eval.py",
+        "line": 168,
+        "rule": "B102",
+        "severity": "MEDIUM"
+      },
+      {
+        "path": "src/modelbench/cli.py",
+        "line": 94,
+        "rule": "B615",
+        "severity": "MEDIUM"
+      },
+      {
+        "path": "src/modelbench/runner.py",
+        "line": 22,
+        "rule": "B110",
+        "severity": "LOW"
+      },
+      {
+        "path": "src/modelbench/runner.py",
+        "line": 209,
+        "rule": "B110",
+        "severity": "LOW"
+      },
+      {
+        "path": "src/modelbench/runner.py",
+        "line": 214,
+        "rule": "B110",
+        "severity": "LOW"
+      },
+      {
+        "path": "src/modelbench/service.py",
+        "line": 76,
+        "rule": "B110",
+        "severity": "LOW"
+      }
+    ]
+  },
+  "regression": {
+    "windows": {
+      "passed": 308,
+      "skipped": 6,
+      "subtests_passed": 88,
+      "skip_reasons": {
+        "optional_torch_absent": 2,
+        "posix_shell_on_windows": 4
+      }
+    },
+    "linux": {
+      "passed": 314,
+      "skipped": 0,
+      "subtests_passed": 88,
+      "cuda_visible_devices": ""
+    },
+    "real_metadata_guard": {
+      "legacy_opt_in_disabled_exit": 2,
+      "legacy_opt_in_enabled_exit": 0,
+      "model_started": false
+    },
+    "remote_ci_executed": false
+  },
+  "source_sha256": {
+    "src/modelbench/__init__.py": "sha256:a2039b84a3d6236f1d961aaa0edc5d5ba8935ed84839f56fe53234c6e8008440",
+    "src/modelbench/__main__.py": "sha256:935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+    "src/modelbench/agent_eval.py": "sha256:aeb87393fb03822671b7decf82844786d05eb0866772d1f5ba7f80073d2ff741",
+    "src/modelbench/api.py": "sha256:4a6774a619f2dc113a5100099838a78af6de01d10026538d2f788ca6e6037b5a",
+    "src/modelbench/backends.py": "sha256:a832168bb696c81be53463869bb87d5785342a333d1c25ab75f2f02ef07f4430",
+    "src/modelbench/cli.py": "sha256:83afc4f29620de710345ac5bcd353e31d3eb66b8939cc4ee9c241784cd81d622",
+    "src/modelbench/datasets.py": "sha256:4e6d7679d05e6ccac2cdc5ae88b6a5f4d680fe8533bb59b5298d96a23b508595",
+    "src/modelbench/models.py": "sha256:d0fb2c905e8857feba5e8f42e4a1c8e52a21ca0bcd6dc2c63b7d62044348437a",
+    "src/modelbench/reporting.py": "sha256:1260649d70a9974beeac9b23500ff5d1aefda8fc097dcb62ba5429b4e3021f5b",
+    "src/modelbench/runner.py": "sha256:9beeeb97abdf5b1b5951dd699e3ae944c276d64e62044b3d7465c999ed8ae8be",
+    "src/modelbench/scoring.py": "sha256:5c06e8810cf6c0bd0c0450da01cd63a1d1b8f88ae04714e21f03ed736c3f0a78",
+    "src/modelbench/service.py": "sha256:4457ec6367ab4fce94d69109cfd3d7f1a6229cd33247b8ff96cc18c079291f94",
+    "src/modelbench/storage.py": "sha256:fb5d1ca9bd032d997a2ce27d79b20fbd17ce1396f46df985848a9bf9ef405801",
+    "src/modelbench/telemetry.py": "sha256:f3ada52e43312c754f2ecead32be358cd58a24b2fd4598271843d2734a40320e",
+    "scripts/batch_probe.py": "sha256:978ea2415e71c5693037af9c900455391931c31ee8ee22ac851d4b4f97a5e4a7",
+    "scripts/campaign.py": "sha256:096208f3a49eb9179ca60a4e34a10ebeb9178909b065fff85af7d5aeaf4ce481",
+    "scripts/check_serving_safety.py": "sha256:2edd27dbf9ca4e4fb9c4d73f6372f0cc4e5d8d53f4568213f85c84e4588ac246",
+    "scripts/dependency_inventory.py": "sha256:687baac02ee69198be1b94f98d14a91bfcce10450731e5afaea916a66f79648e",
+    "scripts/ray_fault_probe.py": "sha256:fcc7227d234ef4d51a85e55fabc5602e51edd18b13f880c668a17547f3440a45",
+    "scripts/serve_vllm.sh": "sha256:310588db013ee1f37d14eddff006f9f39aa0b5dbe7053b1c7d73afb5e0f6a742",
+    "scripts/serve_vllm_agent.sh": "sha256:18f3b2fdefd8af52b6ea131ee107661f3f2690be6c5e37580849ae650107d695"
+  },
+  "publication_policy": "No raw scanner descriptions, environment paths, private runs, credentials, model weights or private Agent state. Contributor identity intentionally preserved.",
+  "source_hash_encoding": "UTF-8 bytes with CRLF normalized to LF, matching Git text attributes"
+}

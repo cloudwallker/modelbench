@@ -146,3 +146,5 @@ python -m pytest -q
 `--collect-metrics` 在运行前后采集同源 `/metrics`，保存请求队列、KV cache、token 计数与延迟直方图的 sum/count。指标覆盖整个服务，差值可能包含其它客户端；缺失、重置和标签变化显式记录，采集时间不计入推理墙钟。
 
 Ray 每片复用一个后端并顺序处理样本，concurrency 限制在途分片数；`--task-retries 0..3` 重试系统失败，重做整个分片。`--inference-retries 0..3` 默认关闭，仅重试 HTTP 连接失败、超时和限流，保存实际尝试次数。配置范围及指标解释见使用指南。
+
+运行 `modelbench inspect-dataset examples/fixture.jsonl`，可在创建运行前核对数据集格式、规范化 SHA-256、样本数和各评分器对应的样本数。

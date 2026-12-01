@@ -1,12 +1,13 @@
 """Command-line interface; defaults never contact a paid model provider."""
 import argparse
+from collections import Counter
 import importlib.util
 import json
 import platform
 from pathlib import Path
 import sys
 
-from .datasets import load_dataset
+from .datasets import dataset_digest, load_dataset
 from .models import RunConfig
 from .reporting import compare_summaries, write_report
 from .service import RunBusy, Service
@@ -21,6 +22,8 @@ def main(argv=None):
     parser.add_argument('--db', type=Path, default=Path('data/modelbench.sqlite3'))
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('doctor', help='Check optional runtime availability without loading a model')
+    inspect = commands.add_parser('inspect-dataset', help='Validate a dataset before running inference')
+    inspect.add_argument('dataset', type=Path)
     run = commands.add_parser('run', help='Freeze a dataset and run evaluation')
     run.add_argument('dataset', type=Path)
     run.add_argument('--backend', choices=['fixture', 'transformers', 'openai'], default='fixture')
@@ -65,6 +68,11 @@ def main(argv=None):
     serve.add_argument('--inference-url', default='http://127.0.0.1:8000/v1')
     args = parser.parse_args(argv)
     try:
+        if args.command == 'inspect-dataset':
+            samples = load_dataset(args.dataset)
+            _dump({'samples': len(samples), 'sha256': dataset_digest(samples),
+                   'scorers': dict(Counter(sample.scorer for sample in samples))})
+            return 0
         if args.command == 'doctor':
             _dump({'python': platform.python_version(), 'platform': sys.platform,
                    'optional': {m: importlib.util.find_spec(m) is not None for m in ['torch', 'transformers', 'ray']},

@@ -150,3 +150,5 @@ The project implements the dataset protocol, coordinator, storage, adapters, sco
 `--collect-metrics` collects same-origin `/metrics` before and after a run, including queue/cache gauges, token counters and latency histogram sums/counts. Deltas are server-global and may include other clients. Missing data, counter resets and changing series are explicit; observation overhead is excluded from the inference wall clock.
 
 Each Ray shard reuses one backend and runs its samples sequentially; concurrency bounds in-flight shards. `--task-retries 0..3` retries a failed worker's entire shard. HTTP `--inference-retries 0..3` defaults to zero and retries only connection failures, timeouts and rate limits, preserving actual attempt counts.
+
+Use `modelbench list --status failed --limit 10` to find the ten most recent failed runs. Status filtering is performed on the full history before applying the result limit.

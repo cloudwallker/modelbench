@@ -129,6 +129,15 @@ class StoreTests(ModuleCase):
         return {"sample_id":sample_id, "status":"success", "output":output,
                 "error_code":None, "score":{"passed":True,"reason":"match"}, "generation":None}
 
+    def test_list_filters_before_limiting(self):
+        self.store.set_status(self.run_id, "failed")
+        newer = self.store.create_run(self.config, self.digest, self.sample_dicts)
+        self.assertEqual(self.store.list_runs(1, "failed")[0]["id"], self.run_id)
+        self.assertEqual(self.store.list_runs(1, "pending")[0]["id"], newer)
+        self.assertEqual(self.store.list_runs(1, "completed"), [])
+        with self.assertRaises(ValueError):
+            self.store.list_runs(status="unknown")
+
     def test_run_freezes_inputs_and_reopens_with_same_snapshot(self):
         self.config["options"]["seed"] = 999
         self.sample_dicts[0]["expected"]["a"].append(2)

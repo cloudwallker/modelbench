@@ -10,6 +10,7 @@ from .datasets import load_dataset
 from .models import RunConfig
 from .reporting import compare_summaries, write_report
 from .service import RunBusy, Service
+from .storage import STATUSES
 
 
 def _dump(value):
@@ -59,7 +60,9 @@ def main(argv=None):
     agent.add_argument('--model', default='Qwen/Qwen2.5-0.5B-Instruct')
     agent.add_argument('--max-rounds', type=int, default=8)
     agent.add_argument('--timeout', type=float, default=60)
-    commands.add_parser('list')
+    runs = commands.add_parser('list', help='List recent benchmark runs')
+    runs.add_argument('--limit', type=int, default=50)
+    runs.add_argument('--status', choices=sorted(STATUSES))
     serve = commands.add_parser('serve', help='Start a loopback-only API')
     serve.add_argument('--port', type=int, default=8765)
     serve.add_argument('--inference-url', default='http://127.0.0.1:8000/v1')
@@ -102,7 +105,7 @@ def main(argv=None):
         if args.command == 'show':
             _dump(service.summary(args.run_id))
         elif args.command == 'list':
-            _dump(service.store.list_runs())
+            _dump(service.store.list_runs(limit=args.limit, status=args.status))
         elif args.command == 'report':
             summary, rows = service.snapshot(args.run_id)
             path = write_report(summary, rows, args.out)

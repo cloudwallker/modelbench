@@ -154,3 +154,5 @@ Each Ray shard reuses one backend and runs its samples sequentially; concurrency
 Use `modelbench list --status failed --limit 10` to find the ten most recent failed runs. Status filtering is performed on the full history before applying the result limit.
 
 Check progress with `modelbench list --compact --status interrupted`. SQLite counts samples and saved results without loading prompts, configurations or observations. `pending` counts samples without a committed result. A recorded failure still counts as a saved result.
+
+Use `modelbench list --pending-only --compact` to find runs with at least one sample lacking a committed result. This checks the same outstanding work as `resume`, independently of the run status. Existing error results count as committed. Combine with `--status interrupted` to narrow the list. Filters apply before `--limit` and the command starts no inference.

@@ -153,6 +153,27 @@ class StoreTests(ModuleCase):
         with self.assertRaises(ValueError):
             self.store.list_runs(limit=2**63)
 
+    def test_pending_only_filters_by_committed_samples_before_limit(self):
+        import io
+        from contextlib import redirect_stdout
+        self.store.set_status(self.run_id, "interrupted")
+        self.store.save_result(self.run_id, "b", self.result("b"))
+        newer = self.store.create_run(self.config, self.digest, self.sample_dicts)
+        for sample in ("b", "a"):
+            self.store.save_result(newer, sample, self.result(sample))
+        self.assertEqual(self.store.list_runs(status="pending", pending_only=True), [])
+        self.assertEqual(self.store.list_runs(limit=1, pending_only=True)[0]["id"], self.run_id)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            code = self.module("cli").main(["--db", str(self.path), "list", "--compact",
+                                            "--pending-only", "--status", "interrupted", "--limit", "1"])
+        self.assertEqual(code, 0)
+        row, = json.loads(output.getvalue())
+        self.assertEqual((row["id"], row["pending"]), (self.run_id, 1))
+        self.store.save_result(self.run_id, "a", self.result("a"))
+        self.assertEqual(self.store.list_runs(compact=True, pending_only=True), [])
+        self.assertEqual(len(self.store.list_runs()), 2)
+
     def test_compact_cli(self):
         import io
         from contextlib import redirect_stdout

@@ -208,7 +208,8 @@ class Store:
             conn.execute("UPDATE attempts SET elapsed_s = ?, status = ? WHERE id = ?",
                          (elapsed, status, attempt_id))
 
-    def list_runs(self, limit: int = 50, status: str | None = None, *, compact: bool = False) -> list[dict]:
+    def list_runs(self, limit: int = 50, status: str | None = None, *,
+                  compact: bool = False, pending_only: bool = False) -> list[dict]:
         if type(limit) is not int or not 1 <= limit <= 2**63 - 1:
             raise ValueError("Limit must be a positive signed 64-bit integer")
         if status is not None and status not in STATUSES:
@@ -218,10 +219,21 @@ class Store:
             (SELECT COUNT(*) FROM samples WHERE run_id = runs.id) AS sample_count,
             (SELECT COUNT(*) FROM results WHERE run_id = runs.id) AS result_count
             FROM runs""" if compact else "SELECT * FROM runs"
-        params = []
+        params, filters = [], []
         if status is not None:
-            sql += " WHERE status = ?"
+            filters.append("status = ?")
             params.append(status)
+        if pending_only:
+            # Use the same unit of progress as resume, even when a crash left
+            # the run status behind the last committed sample.
+            filters.append("""EXISTS (
+                SELECT 1 FROM samples s WHERE s.run_id = runs.id AND NOT EXISTS (
+                    SELECT 1 FROM results r
+                    WHERE r.run_id = s.run_id AND r.sample_id = s.sample_id
+                )
+            )""")
+        if filters:
+            sql += " WHERE " + " AND ".join(filters)
         with self._connection() as conn:
             rows = conn.execute(sql + " ORDER BY created_at DESC, id DESC LIMIT ?", (*params, limit)).fetchall()
             if compact:

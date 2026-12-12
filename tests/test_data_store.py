@@ -129,6 +129,64 @@ class StoreTests(ModuleCase):
         return {"sample_id":sample_id, "status":"success", "output":output,
                 "error_code":None, "score":{"passed":True,"reason":"match"}, "generation":None}
 
+    def test_list_filters_before_limiting(self):
+        self.store.set_status(self.run_id, "failed")
+        newer = self.store.create_run(self.config, self.digest, self.sample_dicts)
+        self.assertEqual(self.store.list_runs(1, "failed")[0]["id"], self.run_id)
+        self.assertEqual(self.store.list_runs(1, "pending")[0]["id"], newer)
+        self.assertEqual(self.store.list_runs(1, "completed"), [])
+        with self.assertRaises(ValueError):
+            self.store.list_runs(status="unknown")
+
+    def test_compact_list_reports_progress_without_loading_run_payloads(self):
+        from unittest.mock import patch
+        self.store.set_status(self.run_id, "interrupted")
+        self.store.save_result(self.run_id, "b", self.result("b"))
+        self.store.create_run(self.config, self.digest, self.sample_dicts)
+        with patch.object(self.store, "_run_record", side_effect=AssertionError):
+            row, = self.store.list_runs(1, "interrupted", compact=True)
+        self.assertEqual(row, {
+            "id": self.run_id, "dataset_sha256": self.digest, "status": "interrupted",
+            "created_at": self.store.get_run(self.run_id)["created_at"],
+            "sample_count": 2, "result_count": 1, "pending": 1,
+        })
+        with self.assertRaises(ValueError):
+            self.store.list_runs(limit=2**63)
+
+    def test_pending_only_filters_by_committed_samples_before_limit(self):
+        import io
+        from contextlib import redirect_stdout
+        self.store.set_status(self.run_id, "interrupted")
+        self.store.save_result(self.run_id, "b", self.result("b"))
+        newer = self.store.create_run(self.config, self.digest, self.sample_dicts)
+        for sample in ("b", "a"):
+            self.store.save_result(newer, sample, self.result(sample))
+        self.assertEqual(self.store.list_runs(status="pending", pending_only=True), [])
+        self.assertEqual(self.store.list_runs(limit=1, pending_only=True)[0]["id"], self.run_id)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            code = self.module("cli").main(["--db", str(self.path), "list", "--compact",
+                                            "--pending-only", "--status", "interrupted", "--limit", "1"])
+        self.assertEqual(code, 0)
+        row, = json.loads(output.getvalue())
+        self.assertEqual((row["id"], row["pending"]), (self.run_id, 1))
+        self.store.save_result(self.run_id, "a", self.result("a"))
+        self.assertEqual(self.store.list_runs(compact=True, pending_only=True), [])
+        self.assertEqual(len(self.store.list_runs()), 2)
+
+    def test_compact_cli(self):
+        import io
+        from contextlib import redirect_stdout
+        cli = self.module("cli")
+        output = io.StringIO()
+        with redirect_stdout(output):
+            exit_code = cli.main(["--db", str(self.path), "list", "--compact", "--status", "pending"])
+        self.assertEqual(exit_code, 0)
+        row, = json.loads(output.getvalue())
+        self.assertEqual(row["pending"], 2)
+        self.assertNotIn("samples", row)
+        self.assertNotIn("config", row)
+
     def test_run_freezes_inputs_and_reopens_with_same_snapshot(self):
         self.config["options"]["seed"] = 999
         self.sample_dicts[0]["expected"]["a"].append(2)

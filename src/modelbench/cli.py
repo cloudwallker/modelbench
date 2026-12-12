@@ -63,6 +63,8 @@ def main(argv=None):
     runs = commands.add_parser('list', help='List recent benchmark runs')
     runs.add_argument('--limit', type=int, default=50)
     runs.add_argument('--status', choices=sorted(STATUSES))
+    runs.add_argument('--compact', action='store_true',
+                      help='show progress counts without loading sample or configuration details')
     serve = commands.add_parser('serve', help='Start a loopback-only API')
     serve.add_argument('--port', type=int, default=8765)
     serve.add_argument('--inference-url', default='http://127.0.0.1:8000/v1')
@@ -105,7 +107,7 @@ def main(argv=None):
         if args.command == 'show':
             _dump(service.summary(args.run_id))
         elif args.command == 'list':
-            _dump(service.store.list_runs(limit=args.limit, status=args.status))
+            _dump(service.store.list_runs(limit=args.limit, status=args.status, compact=args.compact))
         elif args.command == 'report':
             summary, rows = service.snapshot(args.run_id)
             path = write_report(summary, rows, args.out)

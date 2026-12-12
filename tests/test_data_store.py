@@ -138,6 +138,34 @@ class StoreTests(ModuleCase):
         with self.assertRaises(ValueError):
             self.store.list_runs(status="unknown")
 
+    def test_compact_list_reports_progress_without_loading_run_payloads(self):
+        from unittest.mock import patch
+        self.store.set_status(self.run_id, "interrupted")
+        self.store.save_result(self.run_id, "b", self.result("b"))
+        self.store.create_run(self.config, self.digest, self.sample_dicts)
+        with patch.object(self.store, "_run_record", side_effect=AssertionError):
+            row, = self.store.list_runs(1, "interrupted", compact=True)
+        self.assertEqual(row, {
+            "id": self.run_id, "dataset_sha256": self.digest, "status": "interrupted",
+            "created_at": self.store.get_run(self.run_id)["created_at"],
+            "sample_count": 2, "result_count": 1, "pending": 1,
+        })
+        with self.assertRaises(ValueError):
+            self.store.list_runs(limit=2**63)
+
+    def test_compact_cli(self):
+        import io
+        from contextlib import redirect_stdout
+        cli = self.module("cli")
+        output = io.StringIO()
+        with redirect_stdout(output):
+            exit_code = cli.main(["--db", str(self.path), "list", "--compact", "--status", "pending"])
+        self.assertEqual(exit_code, 0)
+        row, = json.loads(output.getvalue())
+        self.assertEqual(row["pending"], 2)
+        self.assertNotIn("samples", row)
+        self.assertNotIn("config", row)
+
     def test_run_freezes_inputs_and_reopens_with_same_snapshot(self):
         self.config["options"]["seed"] = 999
         self.sample_dicts[0]["expected"]["a"].append(2)

@@ -208,18 +208,24 @@ class Store:
             conn.execute("UPDATE attempts SET elapsed_s = ?, status = ? WHERE id = ?",
                          (elapsed, status, attempt_id))
 
-    def list_runs(self, limit: int = 50, status: str | None = None) -> list[dict]:
-        if type(limit) is not int or limit < 1:
-            raise ValueError("Limit must be a positive integer")
+    def list_runs(self, limit: int = 50, status: str | None = None, *, compact: bool = False) -> list[dict]:
+        if type(limit) is not int or not 1 <= limit <= 2**63 - 1:
+            raise ValueError("Limit must be a positive signed 64-bit integer")
         if status is not None and status not in STATUSES:
             raise ValueError("Unknown run status")
-        sql = "SELECT * FROM runs"
+        # Avoid loading prompts, observations and configuration for a progress check.
+        sql = """SELECT id, created_at, status, dataset_sha256,
+            (SELECT COUNT(*) FROM samples WHERE run_id = runs.id) AS sample_count,
+            (SELECT COUNT(*) FROM results WHERE run_id = runs.id) AS result_count
+            FROM runs""" if compact else "SELECT * FROM runs"
         params = []
         if status is not None:
             sql += " WHERE status = ?"
             params.append(status)
         with self._connection() as conn:
             rows = conn.execute(sql + " ORDER BY created_at DESC, id DESC LIMIT ?", (*params, limit)).fetchall()
+            if compact:
+                return [dict(row, pending=row["sample_count"] - row["result_count"]) for row in rows]
             return [self._run_record(conn, row) for row in rows]
 
     def close(self):

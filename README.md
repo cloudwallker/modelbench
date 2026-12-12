@@ -152,3 +152,5 @@ The project implements the dataset protocol, coordinator, storage, adapters, sco
 Each Ray shard reuses one backend and runs its samples sequentially; concurrency bounds in-flight shards. `--task-retries 0..3` retries a failed worker's entire shard. HTTP `--inference-retries 0..3` defaults to zero and retries only connection failures, timeouts and rate limits, preserving actual attempt counts.
 
 Use `modelbench list --status failed --limit 10` to find the ten most recent failed runs. Status filtering is performed on the full history before applying the result limit.
+
+Check progress with `modelbench list --compact --status interrupted`. SQLite counts samples and saved results without loading prompts, configurations or observations. `pending` counts samples without a committed result. A recorded failure still counts as a saved result.

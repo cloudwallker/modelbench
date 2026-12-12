@@ -148,3 +148,5 @@ python -m pytest -q
 Ray 每片复用一个后端并顺序处理样本，concurrency 限制在途分片数；`--task-retries 0..3` 重试系统失败，重做整个分片。`--inference-retries 0..3` 默认关闭，仅重试 HTTP 连接失败、超时和限流，保存实际尝试次数。配置范围及指标解释见使用指南。
 
 使用 `modelbench list --status failed --limit 10` 查看最近十次失败的运行。先筛选完整运行历史，再按最新时间取指定数量。
+
+使用 `modelbench list --compact --status interrupted` 快速查看中断任务。SQLite 直接统计样本和已保存结果，无需加载提示词、配置或观测明细。`pending` 指尚未写入结果的样本数，已写入的失败记录也算作结果。

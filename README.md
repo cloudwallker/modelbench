@@ -158,3 +158,5 @@ Check progress with `modelbench list --compact --status interrupted`. SQLite cou
 Use `modelbench list --pending-only --compact` to find runs with at least one sample lacking a committed result. This checks the same outstanding work as `resume`, independently of the run status. Existing error results count as committed. Combine with `--status interrupted` to narrow the list. Filters apply before `--limit` and the command starts no inference.
 
 Run `modelbench inspect-dataset examples/fixture.jsonl` to validate a dataset and print its canonical SHA-256, sample count and scorer breakdown before creating a run.
+
+Pass the digest from `inspect-dataset` to `modelbench list --dataset-sha256 DIGEST --compact` to compare runs on identical frozen data. Supply all 64 hexadecimal digits. Filtering happens before `--limit` and combines with `--status` and `--pending-only`.

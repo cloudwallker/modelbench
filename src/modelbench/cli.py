@@ -66,6 +66,7 @@ def main(argv=None):
     runs = commands.add_parser('list', help='List recent benchmark runs')
     runs.add_argument('--limit', type=int, default=50)
     runs.add_argument('--status', choices=sorted(STATUSES))
+    runs.add_argument('--dataset-sha256', help='only runs with this exact inspect-dataset digest')
     runs.add_argument('--pending-only', action='store_true',
                       help='only runs with samples that still lack committed results')
     runs.add_argument('--compact', action='store_true',
@@ -118,7 +119,7 @@ def main(argv=None):
             _dump(service.summary(args.run_id))
         elif args.command == 'list':
             _dump(service.store.list_runs(limit=args.limit, status=args.status, compact=args.compact,
-                                          pending_only=args.pending_only))
+                                          pending_only=args.pending_only, dataset_sha256=args.dataset_sha256))
         elif args.command == 'report':
             summary, rows = service.snapshot(args.run_id)
             path = write_report(summary, rows, args.out)

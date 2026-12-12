@@ -209,7 +209,8 @@ class Store:
                          (elapsed, status, attempt_id))
 
     def list_runs(self, limit: int = 50, status: str | None = None, *,
-                  compact: bool = False, pending_only: bool = False) -> list[dict]:
+                  compact: bool = False, pending_only: bool = False,
+                  dataset_sha256: str | None = None) -> list[dict]:
         if type(limit) is not int or not 1 <= limit <= 2**63 - 1:
             raise ValueError("Limit must be a positive signed 64-bit integer")
         if status is not None and status not in STATUSES:
@@ -223,6 +224,12 @@ class Store:
         if status is not None:
             filters.append("status = ?")
             params.append(status)
+        if dataset_sha256 is not None:
+            if (not isinstance(dataset_sha256, str) or len(dataset_sha256) != 64
+                    or any(c not in "0123456789abcdefABCDEF" for c in dataset_sha256)):
+                raise ValueError("Dataset SHA-256 must contain exactly 64 hexadecimal digits")
+            filters.append("dataset_sha256 = ?")
+            params.append(dataset_sha256.lower())
         if pending_only:
             # Use the same unit of progress as resume, even when a crash left
             # the run status behind the last committed sample.

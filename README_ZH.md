@@ -154,3 +154,5 @@ Ray 每片复用一个后端并顺序处理样本，concurrency 限制在途分�
 使用 `modelbench list --pending-only --compact` 查找仍有样本没有写入结果的实验。筛选按 `resume` 的待处理样本计算，不依赖实验状态，已入库的错误结果也算已写入。可加 `--status interrupted` 只看中断实验。先筛选再应用 `--limit`，列举时不会启动推理。
 
 运行 `modelbench inspect-dataset examples/fixture.jsonl`，可在创建运行前核对数据集格式、规范化 SHA-256、样本数和各评分器对应的样本数。
+
+将 `inspect-dataset` 输出的完整 64 位十六进制摘要传给 `modelbench list --dataset-sha256 DIGEST --compact`，即可查找使用同一份冻结数据的运行。筛选先于 `--limit` 生效，可叠加 `--status` 与 `--pending-only`。

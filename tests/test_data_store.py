@@ -153,6 +153,17 @@ class StoreTests(ModuleCase):
         with self.assertRaises(ValueError):
             self.store.list_runs(limit=2**63)
 
+    def test_dataset_digest_filter_applies_before_limit_with_other_filters(self):
+        other = Sample("other", "new prompt", "answer")
+        self.store.create_run(self.config, self.data.dataset_digest([other]), [other.to_dict()])
+        row, = self.store.list_runs(1, "pending", dataset_sha256=self.digest.upper(),
+                                    compact=True, pending_only=True)
+        self.assertEqual(row["id"], self.run_id)
+        self.assertEqual(self.store.list_runs(dataset_sha256="0" * 64), [])
+        for bad in ("", self.digest[:-1], "X" * 64, 3):
+            with self.assertRaises(ValueError):
+                self.store.list_runs(dataset_sha256=bad)
+
     def test_pending_only_filters_by_committed_samples_before_limit(self):
         import io
         from contextlib import redirect_stdout

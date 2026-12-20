@@ -16,3 +16,36 @@ def test_inspect_validates_without_creating_run_database(tmp_path, capsys):
     path.write_text("[]", encoding="utf-8")
     assert main(args) == 2
     assert not database.exists()
+
+
+def test_run_checks_the_inspected_snapshot_and_uses_it_once(tmp_path, capsys, monkeypatch):
+    path = tmp_path / "sample.jsonl"
+    path.write_text('{"id":"a","prompt":"Echo: yes","expected":"yes"}', encoding="utf-8")
+    assert main(["inspect-dataset", str(path)]) == 0
+    digest = json.loads(capsys.readouterr().out)["sha256"]
+    # Reformatting keys does not change the canonical dataset.
+    path.write_text('{"expected": "yes", "prompt": "Echo: yes", "id": "a"}\n', encoding="utf-8")
+
+    def load_once(source):
+        samples = load_dataset(source)
+        source.unlink()  # A second read during creation would fail.
+        return samples
+
+    monkeypatch.setattr("modelbench.cli.load_dataset", load_once)
+    assert main(["--db", str(tmp_path / "run.db"), "run", str(path),
+                 "--dataset-sha256", digest.upper()]) == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["dataset_sha256"] == digest
+    assert summary["status"] == "completed"
+
+
+def test_run_rejects_changed_or_invalid_digest_before_creating_database(tmp_path, capsys):
+    path = tmp_path / "sample.jsonl"
+    database = tmp_path / "run.db"
+    path.write_text('{"id":"a","prompt":"Echo: yes","expected":"yes"}', encoding="utf-8")
+    digest = dataset_digest(load_dataset(path))
+    path.write_text('{"id":"a","prompt":"Echo: no","expected":"yes"}', encoding="utf-8")
+    for supplied in (digest, digest[:12], "", "g" * 64):
+        assert main(["--db", str(database), "run", str(path), "--dataset-sha256", supplied]) == 2
+        assert json.loads(capsys.readouterr().out)["error"] == "DatasetDigestMismatch"
+        assert not database.exists()

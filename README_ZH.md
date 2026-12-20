@@ -54,6 +54,15 @@ python -m modelbench resume RUN_ID
 
 fixture 只回显 `Echo: ` 后的文本，不读取标准答案。退出码 2 表示输入、推理或执行错误；答案错误单独计入评分。resume 保留所有已提交结果，包括失败；需要重试终态失败时创建新运行，并保留原记录。
 
+### 复跑前锁定数据集版本
+
+```sh
+python -m modelbench inspect-dataset examples/fixture.jsonl
+python -m modelbench run examples/fixture.jsonl --dataset-sha256 DIGEST
+```
+
+将 `DIGEST` 替换为第一次检查返回的 `sha256` 字段值，共 64 位十六进制字符。摘要按规范化样本计算，调整 JSON 对象的键顺序不影响结果。样本内容变化或摘要格式有误时，命令以状态码 2 退出，不打开运行数据库，也不启动推理。校验成功后直接使用内存里已核对的样本。
+
 ## 真实推理
 
 [GPU 依赖快照](requirements-gpu-linux.txt) 只记录此前真实实验使用的历史版本，现已发现已知漏洞，不再推荐安装。以下命令以另行审计并完成兼容验证的 GPU 环境为前提；安全版本迁移尚未完成。基础安装不会下载模型、PyTorch、vLLM 或 Ray。

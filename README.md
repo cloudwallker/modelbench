@@ -54,6 +54,15 @@ python -m modelbench resume RUN_ID
 
 The fixture backend only echoes prompts prefixed with `Echo: `; it never reads expected answers. Command exit code 2 means an input, inference or execution error; an incorrect model answer is recorded in the score, not an infrastructure error. `resume` preserves all committed outcomes, including errors. To retry a terminal failure, start a new run and keep both records.
 
+### Pin the dataset before a rerun
+
+```sh
+python -m modelbench inspect-dataset examples/fixture.jsonl
+python -m modelbench run examples/fixture.jsonl --dataset-sha256 DIGEST
+```
+
+Replace `DIGEST` with the 64 hexadecimal characters in the inspected `sha256` field. This identifies the normalized samples, so reordering JSON object keys is harmless. If the samples change or the digest is malformed, the command exits with code 2 before opening the run database or starting inference. A successful check uses the samples already in memory.
+
 ## Real inference
 
 Under WSL, keep the GPU virtual environment and package cache on the Linux filesystem, for example `~/.local/share/modelbench/venv`. Avoid `/tmp` for environments that must survive a session; source files may stay in the project directory.

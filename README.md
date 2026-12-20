@@ -144,6 +144,21 @@ Each task gets a fresh temporary directory. Only read_file/list_files/write_file
 python -m pytest -q
 ```
 
+Run the Agent integration suite with a **trusted local checkout** of [PaiCLI](https://github.com/cloudwallker/paicli-python). Pass its repository root or a directory containing `paicli/agent.py`. These tests execute local Python code with scripted responses and require no API key.
+
+```sh
+MODELBENCH_TEST_PAICLI_ROOT=/path/to/paicli-python python -m pytest -q tests/test_agent_eval.py
+```
+
+PowerShell
+
+```powershell
+$env:MODELBENCH_TEST_PAICLI_ROOT = (Resolve-Path ../paicli-python).Path
+python -m pytest -q tests/test_agent_eval.py
+```
+
+This test-only setting also works with the full suite. The CLI keeps its own `--paicli-root` argument. A bad explicit path stops collection, which helps catch a misconfigured CI job. Omitting it preserves the original workspace lookup and skips the dependent tests if no checkout is present.
+
 Dataset pinning regression on Windows (Python 3.12): 290 tests and 88 subtests passed. The run skipped 26 tests requiring a local PaiCLI checkout, two requiring PyTorch and four requiring Linux. The CLI check also confirmed that a mismatched digest leaves the existing database unchanged.
 
 Earlier 0.2.1 security regression: Windows 308 passed / 6 skipped; Linux 314 passed, with 88 subtests passed in each environment. Linux used CPU-only tiny models; no vulnerable GPU server was restarted.

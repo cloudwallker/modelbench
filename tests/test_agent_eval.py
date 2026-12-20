@@ -18,14 +18,6 @@ def harness():
     return importlib.import_module("modelbench.agent_eval")
 
 
-@pytest.fixture
-def paicli_root():
-    root = Path(__file__).resolve().parents[3] / "forgithub/paicli-python"
-    if not (root / "src/paicli/agent.py").is_file():
-        pytest.skip("A local PaiCLI checkout is required for real integration")
-    return root
-
-
 def call(name, args, call_id="call-1"):
     return {"role":"assistant", "content":None, "tool_calls":[
         {"id":call_id,"type":"function","function":{"name":name,"arguments":json.dumps(args)}}]}

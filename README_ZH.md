@@ -144,6 +144,21 @@ python -m modelbench agent-eval examples/agent-live.json --mode live --paicli-ro
 python -m pytest -q
 ```
 
+用可信的 [PaiCLI 本地源码](https://github.com/cloudwallker/paicli-python) 运行代理集成测试。路径可以是仓库根目录，也可以是直接包含 `paicli/agent.py` 的目录。测试会执行指定目录里的 Python 代码，模型回复使用预设样例，无需 API 密钥。
+
+```sh
+MODELBENCH_TEST_PAICLI_ROOT=/path/to/paicli-python python -m pytest -q tests/test_agent_eval.py
+```
+
+PowerShell
+
+```powershell
+$env:MODELBENCH_TEST_PAICLI_ROOT = (Resolve-Path ../paicli-python).Path
+python -m pytest -q tests/test_agent_eval.py
+```
+
+此环境变量仅供测试使用，全量测试也支持。命令行评测仍使用 `--paicli-root`。显式指定无效目录时，pytest 会在收集用例前报错，便于发现 CI 路径配置错误。省略选项时保留原有工作区查找方式，找不到源码才跳过依赖它的用例。
+
 本次数据集校验回归在 Windows、Python 3.12 上通过 290 项测试及 88 个子测试。跳过的 32 项中，26 项需要本地 PaiCLI 源码，2 项需要 PyTorch，4 项需要 Linux。命令行实测确认，摘要不符时已有数据库保持不变。
 
 此前的 0.2.1 安全回归：Windows 308 通过、6 跳过；Linux 314 通过，两边各 88 个子测试通过。Linux 只运行 CPU 微型模型，未重启有已知风险的 GPU 服务。

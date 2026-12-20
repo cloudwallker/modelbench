@@ -144,7 +144,9 @@ Each task gets a fresh temporary directory. Only read_file/list_files/write_file
 python -m pytest -q
 ```
 
-Current security regression: Windows 308 passed / 6 skipped; Linux 314 passed, with 88 subtests passed in each environment. Linux used CPU-only tiny models; no vulnerable GPU server was restarted.
+Dataset pinning regression on Windows (Python 3.12): 290 tests and 88 subtests passed. The run skipped 26 tests requiring a local PaiCLI checkout, two requiring PyTorch and four requiring Linux. The CLI check also confirmed that a mismatched digest leaves the existing database unchanged.
+
+Earlier 0.2.1 security regression: Windows 308 passed / 6 skipped; Linux 314 passed, with 88 subtests passed in each environment. Linux used CPU-only tiny models; no vulnerable GPU server was restarted.
 
 See [the verification record](docs/ModelBench_验证记录.md) for the exact tested environments and remaining gaps. The inactive [GitHub Actions template](ci/github-actions.example.yml) defines Windows/Linux jobs on Python 3.11/3.12 with the lightweight dependency set; copy it into `.github/workflows/` using an account with workflow permissions to enable CI. Remote CI has not run for this delivery. The tiny Transformers test skips when optional torch is absent.
 

@@ -49,3 +49,24 @@ def test_run_rejects_changed_or_invalid_digest_before_creating_database(tmp_path
         assert main(["--db", str(database), "run", str(path), "--dataset-sha256", supplied]) == 2
         assert json.loads(capsys.readouterr().out)["error"] == "DatasetDigestMismatch"
         assert not database.exists()
+
+
+def test_transitions_keep_fixture_warning_and_reject_different_datasets(tmp_path, capsys):
+    path = tmp_path / "demo.jsonl"
+    cli = ["--db", str(tmp_path / "demo.db")]
+
+    def run(prompt):
+        path.write_text(json.dumps({"id": "a", "prompt": prompt, "expected": "yes"}), encoding="utf-8")
+        assert main(cli + ["run", str(path)]) == 0
+        return json.loads(capsys.readouterr().out)["run_id"]
+
+    a = run("Echo: yes")
+    b = run("Echo: no")
+    assert main(cli + ["compare", a, a, "--transitions"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["transitions"] == [{"left": "correct", "right": "correct", "samples": 1}]
+    assert not report["comparable"]
+    assert main(cli + ["compare", a, b, "--transitions"]) == 2
+    assert "error" in json.loads(capsys.readouterr().out)
+    assert main(cli + ["compare", a, b]) == 0
+    assert "transitions" not in json.loads(capsys.readouterr().out)

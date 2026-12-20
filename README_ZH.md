@@ -167,3 +167,7 @@ Ray 每片复用一个后端并顺序处理样本，concurrency 限制在途分�
 运行 `modelbench inspect-dataset examples/fixture.jsonl`，可在创建运行前核对数据集格式、规范化 SHA-256、样本数和各评分器对应的样本数。
 
 将 `inspect-dataset` 输出的完整 64 位十六进制摘要传给 `modelbench list --dataset-sha256 DIGEST --compact`，即可查找使用同一份冻结数据的运行。筛选先于 `--limit` 生效，可叠加 `--status` 与 `--pending-only`。
+
+## 逐样本对比两次评测结果
+
+运行 `python -m modelbench compare FIRST_RUN_ID SECOND_RUN_ID --transitions`，即使总准确率不变，也能看出多少样本由错转对、由对转错。两次评测须使用同一冻结数据集。新增表仅统计各类变化的数量，单独保留执行失败、待执行及缺少有效评分的样本。原有可比性提示仍然生效。

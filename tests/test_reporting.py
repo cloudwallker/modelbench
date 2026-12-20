@@ -70,6 +70,20 @@ class ReportingTests(unittest.TestCase):
     def setUp(self):
         self.reporting = reporting
 
+    def test_outcomes_pair_by_id_and_account_for_all_pending_and_failed_samples(self):
+        left = [success(0), success(1, passed=False), success(2), success(3)]
+        right = [success(1), success(0, passed=False), success(4, passed=None),
+                 {"sample_id": "3", "status": "error", "score": {"passed": True}}]
+        summary = {"dataset_sha256": "demo", "total": 6}
+        transitions = reporting.outcome_transitions(summary, left, summary, right)
+        self.assertEqual({(t["left"], t["right"]): t["samples"] for t in transitions}, {
+            ("correct", "incorrect"): 1, ("incorrect", "correct"): 1,
+            ("correct", "pending"): 1, ("correct", "error"): 1,
+            ("pending", "unscored"): 1, ("pending", "pending"): 1,
+        })
+        with self.assertRaises(ValueError):
+            reporting.outcome_transitions(summary, left, dict(summary, dataset_sha256="other"), right)
+
     def test_failed_and_pending_samples_remain_in_accuracy_denominator(self):
         run = make_run()
         results = [success(0), success(1, passed=False),

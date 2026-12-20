@@ -171,3 +171,7 @@ Use `modelbench list --pending-only --compact` to find runs with at least one sa
 Run `modelbench inspect-dataset examples/fixture.jsonl` to validate a dataset and print its canonical SHA-256, sample count and scorer breakdown before creating a run.
 
 Pass the digest from `inspect-dataset` to `modelbench list --dataset-sha256 DIGEST --compact` to compare runs on identical frozen data. Supply all 64 hexadecimal digits. Filtering happens before `--limit` and combines with `--status` and `--pending-only`.
+
+## Compare paired outcomes
+
+Run `python -m modelbench compare FIRST_RUN_ID SECOND_RUN_ID --transitions` to spot offsetting gains and losses even when accuracy stays flat. Both runs must use the same frozen dataset. The extra table groups samples by previous and current outcome, keeping errors, pending samples and missing or invalid scores separate. It contains counts only. Existing comparability warnings still apply.

@@ -227,6 +227,34 @@ def summarize(run: dict, results: list[dict]) -> dict:
     }
 
 
+def outcome_transitions(left, left_rows, right, right_rows):
+    """Pair validated snapshot rows without exporting sample identifiers or text."""
+    if (not left.get("dataset_sha256") or left["dataset_sha256"] != right.get("dataset_sha256")
+            or left["total"] != right["total"]):
+        raise ValueError("Paired outcomes require the same frozen dataset")
+
+    def outcome(row):
+        if row is None:
+            return "pending"
+        if row["status"] == "error":
+            return "error"
+        passed = (row.get("score") or {}).get("passed")
+        if type(passed) is not bool:
+            return "unscored"
+        return "correct" if passed else "incorrect"
+
+    old = {row["sample_id"]: row for row in left_rows}
+    new = {row["sample_id"]: row for row in right_rows}
+    seen = old.keys() | new.keys()
+    remaining = left["total"] - len(seen)
+    if remaining < 0:
+        raise ValueError("Unexpected sample count")
+    changes = Counter((outcome(old.get(key)), outcome(new.get(key))) for key in seen)
+    if remaining:
+        changes["pending", "pending"] = remaining
+    return [{"left": a, "right": b, "samples": count} for (a, b), count in sorted(changes.items())]
+
+
 def compare_summaries(a: dict, b: dict, controlled_variable=None) -> dict:
     """Check recorded conditions, without inferring statistical significance."""
     differences = []

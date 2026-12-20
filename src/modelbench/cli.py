@@ -9,7 +9,7 @@ import sys
 
 from .datasets import dataset_digest, load_dataset
 from .models import RunConfig
-from .reporting import compare_summaries, write_report
+from .reporting import compare_summaries, outcome_transitions, write_report
 from .service import RunBusy, Service
 from .storage import STATUSES
 
@@ -54,6 +54,8 @@ def main(argv=None):
     compare = commands.add_parser('compare')
     compare.add_argument('left')
     compare.add_argument('right')
+    compare.add_argument('--transitions', action='store_true',
+                         help='Count paired outcome changes on the same frozen dataset')
     compare.add_argument('--controlled-variable', choices=['batch_size', 'concurrency', 'shard_size', 'cpus_per_task'])
     agent = commands.add_parser('agent-eval', help='Evaluate PaiCLI in disposable task workspaces')
     agent.add_argument('dataset', type=Path)
@@ -132,7 +134,14 @@ def main(argv=None):
             path = write_report(summary, rows, args.out)
             _dump({'report': str(path)})
         elif args.command == 'compare':
-            _dump(compare_summaries(service.summary(args.left), service.summary(args.right), args.controlled_variable))
+            if args.transitions:
+                left, left_rows = service.snapshot(args.left)
+                right, right_rows = service.snapshot(args.right)
+                result = compare_summaries(left, right, args.controlled_variable)
+                result['transitions'] = outcome_transitions(left, left_rows, right, right_rows)
+                _dump(result)
+            else:
+                _dump(compare_summaries(service.summary(args.left), service.summary(args.right), args.controlled_variable))
         return 0
     except KeyboardInterrupt:
         _dump({'error': 'interrupted', 'hint': 'Use list and resume to continue uncommitted samples.'})

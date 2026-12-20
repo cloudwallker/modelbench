@@ -54,6 +54,15 @@ python -m modelbench resume RUN_ID
 
 fixture 只回显 `Echo: ` 后的文本，不读取标准答案。退出码 2 表示输入、推理或执行错误；答案错误单独计入评分。resume 保留所有已提交结果，包括失败；需要重试终态失败时创建新运行，并保留原记录。
 
+### 复跑前锁定数据集版本
+
+```sh
+python -m modelbench inspect-dataset examples/fixture.jsonl
+python -m modelbench run examples/fixture.jsonl --dataset-sha256 DIGEST
+```
+
+将 `DIGEST` 替换为第一次检查返回的 `sha256` 字段值，共 64 位十六进制字符。摘要按规范化样本计算，调整 JSON 对象的键顺序不影响结果。样本内容变化或摘要格式有误时，命令以状态码 2 退出，不打开运行数据库，也不启动推理。校验成功后直接使用内存里已核对的样本。
+
 ## 真实推理
 
 [GPU 依赖快照](requirements-gpu-linux.txt) 只记录此前真实实验使用的历史版本，现已发现已知漏洞，不再推荐安装。以下命令以另行审计并完成兼容验证的 GPU 环境为前提；安全版本迁移尚未完成。基础安装不会下载模型、PyTorch、vLLM 或 Ray。
@@ -135,7 +144,9 @@ python -m modelbench agent-eval examples/agent-live.json --mode live --paicli-ro
 python -m pytest -q
 ```
 
-本轮安全回归：Windows 308 通过、6 跳过；Linux 314 通过，两边各 88 个子测试通过。Linux 只运行 CPU 微型模型，未重启有已知风险的 GPU 服务。
+本次数据集校验回归在 Windows、Python 3.12 上通过 290 项测试及 88 个子测试。跳过的 32 项中，26 项需要本地 PaiCLI 源码，2 项需要 PyTorch，4 项需要 Linux。命令行实测确认，摘要不符时已有数据库保持不变。
+
+此前的 0.2.1 安全回归：Windows 308 通过、6 跳过；Linux 314 通过，两边各 88 个子测试通过。Linux 只运行 CPU 微型模型，未重启有已知风险的 GPU 服务。
 
 实际环境和结果见 [验证记录](docs/ModelBench_验证记录.md)。[GitHub Actions 模板](ci/github-actions.example.yml) 定义 Windows/Linux、Python 3.11/3.12 的测试矩阵；需由具备 workflow 权限的账户复制到 `.github/workflows/` 后启用，本次未运行远端 CI。基础环境没有 torch 时明确跳过微型 Transformers 测试，不能当作 GPU 验证。
 

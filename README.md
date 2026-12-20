@@ -54,6 +54,15 @@ python -m modelbench resume RUN_ID
 
 The fixture backend only echoes prompts prefixed with `Echo: `; it never reads expected answers. Command exit code 2 means an input, inference or execution error; an incorrect model answer is recorded in the score, not an infrastructure error. `resume` preserves all committed outcomes, including errors. To retry a terminal failure, start a new run and keep both records.
 
+### Pin the dataset before a rerun
+
+```sh
+python -m modelbench inspect-dataset examples/fixture.jsonl
+python -m modelbench run examples/fixture.jsonl --dataset-sha256 DIGEST
+```
+
+Replace `DIGEST` with the 64 hexadecimal characters in the inspected `sha256` field. This identifies the normalized samples, so reordering JSON object keys is harmless. If the samples change or the digest is malformed, the command exits with code 2 before opening the run database or starting inference. A successful check uses the samples already in memory.
+
 ## Real inference
 
 Under WSL, keep the GPU virtual environment and package cache on the Linux filesystem, for example `~/.local/share/modelbench/venv`. Avoid `/tmp` for environments that must survive a session; source files may stay in the project directory.
@@ -135,7 +144,9 @@ Each task gets a fresh temporary directory. Only read_file/list_files/write_file
 python -m pytest -q
 ```
 
-Current security regression: Windows 308 passed / 6 skipped; Linux 314 passed, with 88 subtests passed in each environment. Linux used CPU-only tiny models; no vulnerable GPU server was restarted.
+Dataset pinning regression on Windows (Python 3.12): 290 tests and 88 subtests passed. The run skipped 26 tests requiring a local PaiCLI checkout, two requiring PyTorch and four requiring Linux. The CLI check also confirmed that a mismatched digest leaves the existing database unchanged.
+
+Earlier 0.2.1 security regression: Windows 308 passed / 6 skipped; Linux 314 passed, with 88 subtests passed in each environment. Linux used CPU-only tiny models; no vulnerable GPU server was restarted.
 
 See [the verification record](docs/ModelBench_验证记录.md) for the exact tested environments and remaining gaps. The inactive [GitHub Actions template](ci/github-actions.example.yml) defines Windows/Linux jobs on Python 3.11/3.12 with the lightweight dependency set; copy it into `.github/workflows/` using an account with workflow permissions to enable CI. Remote CI has not run for this delivery. The tiny Transformers test skips when optional torch is absent.
 

@@ -27,6 +27,7 @@ def main(argv=None):
     inspect.add_argument('dataset', type=Path)
     run = commands.add_parser('run', help='Freeze a dataset and run evaluation')
     run.add_argument('dataset', type=Path)
+    run.add_argument('--dataset-sha256', help='require the full SHA-256 from inspect-dataset before inference')
     run.add_argument('--backend', choices=['fixture', 'transformers', 'openai'], default='fixture')
     run.add_argument('--model', default='fixture-v1')
     run.add_argument('--revision')
@@ -98,7 +99,6 @@ def main(argv=None):
             _dump(result)
             return 2 if (result['execution_errors'] or result['constraint_violations']
                          or result['negative_contract_passes'] < result['negative_contract_total']) else 0
-        service = Service(args.db)
         if args.command == 'run':
             if args.backend != 'fixture' and args.model == 'fixture-v1':
                 raise ValueError('Real inference requires an explicit --model')
@@ -107,10 +107,17 @@ def main(argv=None):
                 timeout_s=args.timeout, concurrency=args.concurrency, executor=args.executor, device=args.device,
                 batch_size=args.batch_size, shard_size=args.shard_size, cpus_per_task=args.cpus_per_task,
                 task_retries=args.task_retries, inference_retries=args.inference_retries, collect_metrics=args.collect_metrics)
-            run_id = service.create(config, load_dataset(args.dataset))
+            samples = load_dataset(args.dataset)
+            if args.dataset_sha256 is not None and args.dataset_sha256.lower() != dataset_digest(samples):
+                _dump({'error': 'DatasetDigestMismatch',
+                       'hint': 'Check the dataset and the full 64-digit SHA-256 from inspect-dataset.'})
+                return 2
+            service = Service(args.db)
+            run_id = service.create(config, samples)
             result = service.run(run_id)
             _dump(result)
             return 2 if result['errors'] or result['pending'] else 0
+        service = Service(args.db)
         if args.command == 'resume':
             result = service.run(args.run_id)
             _dump(result)
